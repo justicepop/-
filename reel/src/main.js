@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { person, VILLAGERS, HERO, box, canvasTex } from './people.js';
-import { plaza, diner, bedroom, rocket, bowl, ball, put } from './sets.js';
+import { plaza, bedroom, rocket, luggage, carton, truck, ball, put } from './sets.js';
 
 await Promise.all([document.fonts.load('900 40px P', '가'), document.fonts.load('700 40px P', '가')]);
 const TL = await (await fetch('/src/timeline.json')).json();
@@ -37,13 +37,14 @@ const light = m => { scene.background = new THREE.Color(m.bg); hemi.intensity = 
 
 // ---------- world ----------
 const world = {}; const mk = (n, o) => { world[n] = o; o.visible = false; scene.add(o); return o; };
-const pl = mk('plaza', plaza()), dn = mk('diner', diner()), bd = mk('bedroom', bedroom());
+const pl = mk('plaza', plaza()), bd = mk('bedroom', bedroom());
 const grp = n => mk(n, new THREE.Group());
 const cast = (g, spec) => { const p = person(spec); g.add(p.root); return p; };
 
 const g1 = grp('g1'), h1 = cast(g1, HERO);
-const spoon = new THREE.Group(); { const a = box(.1, .55, .1, '#cfd4da', .04), b = box(.36, .42, .12, '#cfd4da', .05); a.position.y = .42; b.position.y = .8; spoon.add(a, b); spoon.position.set(0, -1.95, .25); spoon.rotation.x = 1.5; h1.armR.add(spoon); }
-const queue = VILLAGERS.map(v => cast(g1, v));
+const pile = luggage(); pile.position.y = 5.86; h1.body.add(pile); const extra = carton(1.7, 1.2, 1.5, '#e0b27c'); pile.add(extra);
+put(g1, truck(), -5.0, 0, -9.5, .28);
+const queue = VILLAGERS.map((v, i) => { const p = cast(g1, v); p.load = carton(1.7 + (i * 7 % 4) * .2, 1 + (i * 5 % 3) * .25, 1.4, ['#c99a63', '#b98a55', '#d3a873'][i % 3]); p.load.position.y = 5.8; p.body.add(p.load); return p; });
 
 const gg2 = grp('g2'), h2 = cast(gg2, HERO), f2 = cast(gg2, VILLAGERS[0]), by2 = [1, 2, 4, 5].map(i => cast(gg2, VILLAGERS[i]));
 const g3 = grp('g3'), PJ = { ...HERO, shirt: '#9fc3ea', pants: '#9fc3ea', shoes: '#eebb95', tag: null }, h3 = cast(g3, PJ);
@@ -110,12 +111,18 @@ const say = (t, id, p, end, dx, dy) => { const l = L[id]; if (t >= l.at - .05 &&
 
 // ---------- scenes ----------
 const C = TL.scenes, ST = TL.stamps;
-const eat = t => { const c = (t * 1.7) % 1, up = S(c * PI); return { aR: lerp(-.95, -2.0, up), zR: lerp(.1, .5, up), aL: -1.0, zL: -.35, lL: -PI / 2, lR: -PI / 2, hx: .12 - up * .1, hz: S(t * 5) * .03, squash: 1 }; };
+// 짐 탑을 머리 위로 들고 비틀거리기
+const haul = (t, k = 1) => {
+  const w = S(t * 3.1) * .055 + S(t * 5.3) * .025, st = S(t * 8.5);
+  pile.userData.items.forEach((m, i) => { m.position.set(S(t * 3.1 - i * .45) * .07 * i * k, m.userData.y, 0); m.rotation.set(0, S(i * 2.3) * .22, S(t * 3.1 - i * .45) * .022 * i * k); });
+  h1.pose({ aL: -3.02 + S(t * 31) * .03, aR: -3.02 - S(t * 29) * .03, zL: .02, zR: -.02, lL: st * .22, lR: -st * .22, bob: Math.abs(st) * .1 + S(t * 37) * .015, hz: w * .8, hx: -.05 }); h1.body.rotation.z = w;
+};
+const strain = t => Math.floor(t * 7) % 2 ? 'strain' : 'strain2';
 const SC = {
   s1(t) {
-    show('diner', 'g1'); const u = t - C.s1[0]; h1.at(0, -.1, -2.1); h1.pose(eat(t)); h1.face(Math.floor(t * 5) % 2 ? 'full' : 'full2'); queue.forEach(p => p.root.visible = false); dn.userData.next.visible = false;
-    const z = lerp(9.6, 8.6, io(k(u, 0, 3))); view(S(t * .6) * .25, 6.2, z, 0, 4.0, -1.2, 46); light(INDOOR);
-    return () => { badge('7일차', 1); outlined('점심만 아홉 번째', 385, 88, 1, '#ffe27a'); caption(t, 'n1', 1450, 92); };
+    show('plaza', 'g1'); const u = t - C.s1[0]; h1.at(S(t * 1.7) * .22, 0, 0, S(t * 1.3) * .05); haul(t, 1.25); h1.face(strain(t)); extra.visible = false; queue.forEach(p => p.root.visible = false);
+    view(.4, 5.6, lerp(18.6, 17.0, io(k(u, 0, 3))), 0, 6.1, 0, 40); light(DAY);
+    return () => { badge('7일차', 1); outlined('이삿짐만 아홉 번째', 385, 92, 1, '#ffe27a'); caption(t, 'n1', 1470, 92); };
   },
   s2(t) {
     show('plaza', 'g2'); const st = ST.s2, dt = t - st, sh = dt > 0;
@@ -126,7 +133,7 @@ const SC = {
     h2.face(sh ? 'shock' : speaking(t, 'c1') ? (talking(t, 'c1') ? 'happy' : 'talk') : 'smile'); f2.face(sh ? 'shock' : 'smile');
     by2.forEach((p, i) => { const s = i % 2 ? 1 : -1; p.at(s * (5.1 + (i > 1 ? 1.3 : 0)), 0, -8 - i * 3.4, -s * .4); p.pose(sh && dt < .5 ? { aL: -.4, aR: -.4 } : { hz: S(t * 2 + i) * .05 }); p.face(sh ? 'shockshut' : 'flat'); });
     const z = lerp(20, 17.2, io(k(t, C.s2[0], C.s2[1]))); view(0, 4.6, z, 0, 5.0, 0, 40); light(DAY);
-    return () => { badge('1일차', k(t, C.s2[0], C.s2[0] + .25)); caption(t, 'n2', 1330); if (!sh) say(t, 'c1', h2.headWorld(), st, 120); stamp(dt, 560, 1.7); if (dt > .5) outlined('진짜 먹어야 함', 1330, 84, k(dt, .5, .65)); };
+    return () => { badge('1일차', k(t, C.s2[0], C.s2[0] + .25)); caption(t, 'n2', 1330); if (!sh) say(t, 'c1', h2.headWorld(), st, 120); stamp(dt, 560, 1.7); if (dt > .5) outlined('진짜 가야 함', 1330, 84, k(dt, .5, .65)); };
   },
   s3(t) {
     const st = ST.s3, dt = t - st, cut = st + .75;
@@ -144,12 +151,13 @@ const SC = {
     return () => { badge('3일차', 1); const left = Math.max(0, 299 - Math.floor(r * 95)); outlined(`${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`, 420, 170, 1, left < 130 ? '#ff5b4d' : '#fff', .17); caption(t, 'n3', 1450); };
   },
   s4(t) {
-    show('diner', 'g1'); const u = t - C.s4[0]; h1.at(0, -.1, -2.1); h1.pose(eat(t)); const b = t > L.c3.at + .35; h1.face(b ? 'shock' : Math.floor(t * 5) % 2 ? 'full' : 'full2'); if (b) h1.pose({ ...eat(0), aR: -1 });
-    queue.forEach((p, i) => { p.root.visible = true; const a = i * .19; p.at(i ? 3.7 - i * .32 : 4.1, 0, 1.2 + i * 2.7, i ? -PI + .1 : -1.25); p.pose({ hz: S(t * 3 + i) * .05, bob: Math.abs(S(t * 3 + i * 1.3)) * .06, ...(i === 0 && speaking(t, 'c3') ? { aR: -2.2, zR: -.3 } : {}) }); p.face(i === 0 && talking(t, 'c3') ? 'happy' : 'smile'); });
-    dn.userData.next.visible = t > L.c3.at + .3; dn.userData.next.position.y = 2.73 + 1.6 * (1 - k(t, L.c3.at + .3, L.c3.at + .45));
-    const q = io(k(u, .35, 2.1)), q2 = io(k(t, L.c3.at - .35, L.c3.at + .05)); const far = [lerp(0, -2.5, q), lerp(6.2, 17, q), lerp(9.6, 35, q), lerp(0, 1.5, q), lerp(4.0, 1.6, q), lerp(-1.2, 9, q)], near = [-3.6, 6.8, 13.2, 1.2, 4.1, -.2];
-    const m = far.map((x, i) => lerp(x, near[i], q2)); view(...m, 46); light(INDOOR);
-    return () => { badge('7일차', k(u, 0, .25)); caption(t, 'n4', 1450); if (t > L.c3.at) say(t, 'c3', queue[0].headWorld(), C.s4[1], -40); if (t > L.c3.at + .45) outlined('열 번째 등장', 1450, 88, k(t, L.c3.at + .45, L.c3.at + .6), '#ffe27a'); };
+    show('plaza', 'g1'); const u = t - C.s4[0], hit = L.c3.at + 1.35, b = t > hit; h1.at(0, 0, 0); haul(t, b ? 1.5 : 1); h1.face(b ? 'shock' : strain(t)); if (b) h1.body.position.y -= .28 * Math.exp(-(t - hit) * 7);
+    queue.forEach((p, i) => { p.root.visible = true; const give = i === 0 && t > L.c3.at + 1.05; p.at(i === 1 ? 5.7 : i ? 5.0 - i * .24 : 3.3, 0, i ? 1.6 + i * 2.7 : .9, i ? -PI + .12 : -.75); const st = S(t * 4 + i * 1.3); p.load.visible = !give;
+      p.pose({ aL: give ? -1.2 : -3.0, aR: give ? -1.2 : -3.0, zL: .02, zR: -.02, hz: S(t * 3 + i) * .05, bob: Math.abs(st) * .08 }); p.face(i === 0 && talking(t, 'c3') ? 'happy' : 'smile'); });
+    extra.visible = t > L.c3.at + 1.05; const q3 = k(t, L.c3.at + 1.05, hit), top = pile.userData.top - .55; extra.position.set(lerp(3.2, S(t * 3.1 - 2.2) * .4, q3), lerp(0, top, q3) + S(q3 * PI) * 3.2, 0); extra.rotation.z = (1 - q3) * 3 + (b ? S(t * 3.1 - 2.2) * .13 : 0);
+    const q = io(k(u, .35, 2.0)), q2 = io(k(t, L.c3.at - .35, L.c3.at + .05)); const far = [lerp(.4, -4.5, q), lerp(5.6, 17.5, q), lerp(17.0, 37, q), lerp(0, 1.7, q), lerp(6.1, 3.2, q), lerp(0, 9, q)], near = [-2.2, 6.8, 21, 1.0, 7.1, 0];
+    view(...far.map((x, i) => lerp(x, near[i], q2)), 40); light(DAY);
+    return () => { badge('7일차', k(u, 0, .25)); caption(t, 'n4', 1470); if (t > L.c3.at) say(t, 'c3', queue[0].headWorld(), C.s4[1], -30, 0); if (t > hit + .1) outlined('열 번째 등장', 1470, 92, k(t, hit + .1, hit + .25), '#ffe27a'); };
   },
   s5(t) {
     const st = ST.s5, dt = t - st, c1 = st + .75, c2 = L.c5.at - 1.0;
@@ -209,5 +217,5 @@ function draw(t) {
   cam.updateMatrixWorld(); R.render(scene, cam); g2.drawImage(R.domElement, 0, 0); ov();
 }
 window.frame = async (t, q = .95) => { draw(t); const b = await new Promise(r => out.toBlob(r, 'image/jpeg', q)); const u = new Uint8Array(await b.arrayBuffer()); let s = ''; for (let i = 0; i < u.length; i += 32768) s += String.fromCharCode(...u.subarray(i, i + 32768)); return btoa(s); };
-window.cover = () => { SC.s1(.42); view(0, 6.0, 9.0, 0, 4.3, -1.2, 46); cam.updateMatrixWorld(); R.render(scene, cam); g2.drawImage(R.domElement, 0, 0); g2.save(); g2.translate(0, 150); badge('7일차', 1); g2.restore(); outlined('점심만\n아홉 번째', 1420, 190, 1, '#ffe27a', .2); return out.toDataURL('image/png').split(',')[1]; };
+window.cover = () => { pl.userData.flags.forEach(m => m.visible = !m.userData.front); SC.s1(1.2); view(.4, 5.2, 15.4, 0, 5.05, 0, 40); cam.updateMatrixWorld(); R.render(scene, cam); g2.drawImage(R.domElement, 0, 0); g2.save(); g2.translate(0, 100); badge('7일차', 1); g2.restore(); outlined('이삿짐만\n아홉 번째', 1450, 190, 1, '#ffe27a', .2); return out.toDataURL('image/png').split(',')[1]; };
 window.TL = TL; window.ready = true;

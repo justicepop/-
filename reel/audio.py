@@ -27,7 +27,8 @@ def whoosh(d=.28, up=True):
 def pop(f=620): t = tt(.1); return np.sin(2 * np.pi * np.cumsum(f * (1 + 6 * t)) / SR) * np.exp(-t * 42)
 def tick(f=1500, d=.05): t = tt(d); return np.sin(2 * np.pi * f * t) * np.exp(-t * 90)
 def step(): t = tt(.09); return lp(noise(.09), 900) * np.exp(-t * 55) * 2.4
-def clink(): t = tt(.35); return sum(np.sin(2 * np.pi * f * t) * np.exp(-t * q) for f, q in [(2350, 16), (3720, 22), (5480, 30)]) / 3
+def thud(): t = tt(.3); return np.tanh((np.sin(2 * np.pi * (95 - 90 * t) * t) * np.exp(-t * 16) + lp(noise(.3), 1200) * np.exp(-t * 45) * 1.2) * 1.4)
+def creak(f=170): t = tt(.32); p = np.cumsum(f * (1 + .5 * t / .32) + 14 * np.sin(2 * np.pi * 23 * t)) / SR; return hp(lp(2 * (p % 1) - 1, 1700), 250) * np.sin(np.pi * t / .32) ** 2
 def ding(): t = tt(.9); return sum(a * np.sin(2 * np.pi * f * t) * np.exp(-t * q) for f, q, a in [(2093, 5, 1), (4186, 8, .4), (3136, 6, .4)])
 # ---- music: 124bpm 통통 튀는 우쿨렐레풍 ----
 bpm = 124; b = 60 / bpm; ch = [[261.6, 329.6, 392.0], [196.0, 246.9, 392.0], [220.0, 261.6, 329.6], [174.6, 220.0, 349.2]]
@@ -53,11 +54,13 @@ band(L['c7']['at'] - .1, ST['s8'] - .12); music = keep + music * (np.arange(N) >
 for k, s in ST.items(): put(sfx, whoosh(.26), s - .27, .3); put(sfx, stamp(), s, .85)
 for i in ['c1', 'c2', 'c3', 'c4', 'c5', 'c6', 'c7']: put(sfx, pop(), L[i]['at'] - .04, .22)
 for s in ['s2', 's3', 's4', 's5', 's6', 's7']: put(sfx, whoosh(.2, False), C[s][0] - .08, .16)
-for x in np.arange(.25, C['s1'][1], .59): put(sfx, clink(), x, .09)
+for a, z in [(0, C['s1'][1]), (C['s4'][0], C['s4'][1])]:  # 짐 들고 비틀거리는 발소리 + 삐걱
+    for x in np.arange(a + .15, z - .1, np.pi / 8.5): put(sfx, step(), x, .22)
+    for i, x in enumerate(np.arange(a + .5, z - .3, 1.03)): put(sfx, creak(150 + 35 * (i % 3)), x, .1)
 c3 = ST['s3'] + .75
 for i, x in enumerate(np.arange(c3, C['s3'][1], 1 / 6.8)): put(sfx, step(), x, .42)
 for x in np.arange(c3, C['s3'][1], .25): put(sfx, tick(), x, .13)
-put(sfx, clink(), L['c3']['at'] + .45, .4); put(sfx, ding(), ST['s5'] + 1.35, .2)
+put(sfx, whoosh(.3, False), L['c3']['at'] + 1.05, .3); put(sfx, thud(), L['c3']['at'] + 1.35, .6); put(sfx, ding(), ST['s5'] + 1.35, .2)
 lo = ST['s6'] + .85; d = 2.0; t = tt(d); put(sfx, lp(noise(d), 750) * np.minimum(1, t / .15) * np.exp(-np.maximum(0, t - .5) * 2.2) * 1.6, lo - .1, .5); put(sfx, whoosh(.35), ST['s6'] + .18, .3)
 put(sfx, ding(), L['n6']['at'] + .55, .22)
 q0, q1 = C['s7'][0] + .2, L['c7']['at'] - .2; d = q1 - q0; t = tt(d); put(sfx, np.sin(2 * np.pi * 4300 * t) * (np.sin(2 * np.pi * 24 * t) > 0) * ((t % .9) < .32), q0, .022)

@@ -50,27 +50,29 @@ export function plaza() {
   return g;
 }
 
-export function bowl(full = false) {
-  const g = G(); const pts = [[0, 0], [.42, 0], [.46, .1], [.78, .5], [.84, .72], [.76, .72], [.7, .52], [0, .3]].map(p => new THREE.Vector2(...p));
-  const m = new THREE.Mesh(new THREE.LatheGeometry(pts, 32), mat('#f6f1e6', { side: THREE.DoubleSide, roughness: .5 })); m.castShadow = m.receiveShadow = true; g.add(m);
-  const band = new THREE.Mesh(new THREE.TorusGeometry(.8, .035, 8, 40), mat('#3f6fb0')); band.rotation.x = Math.PI / 2; band.position.y = .6; g.add(band);
-  if (full) { const r = ball(.7, '#fffdf7'); r.scale.y = .62; r.position.y = .62; g.add(r); const e = cyl(.2, .2, .05, '#f3b73c'); e.position.y = 1.07; g.add(e); }
+// 이삿짐 상자: 테이프와 손잡이 구멍
+export function carton(w, h, d, c = '#c99a63') {
+  const g = G(); put(g, box(w, h, d, c, .06), 0, h / 2, 0);
+  const t = box(w * .16, h + .02, d + .02, '#ead9b0', 0); t.castShadow = false; put(g, t, 0, h / 2, 0);
+  const o = box(w * .22, .16, .02, '#7d5a34', 0); o.castShadow = false; put(g, o, w * .3, h * .68, d / 2 + .01);
+  g.userData.h = h; return g;
+}
+export function luggage() {
+  const g = G(), items = [carton(3.0, 1.35, 1.9), carton(2.5, 1.1, 1.8, '#b98a55')];
+  const tv = G(); put(tv, box(2.7, 1.6, .5, '#2a2d35', .08), 0, .85, 0); const sc = box(2.4, 1.3, .04, '#6fa8d6', 0); put(tv, sc, 0, .87, .26); tv.userData.h = 1.65; items.push(tv);
+  items.push(carton(1.9, .95, 1.5, '#d3a873'));
+  const pot = G(); put(pot, cyl(.5, .36, .7, '#c8654a'), 0, .35, 0); [[0, 1.25, 0, .55], [.42, 1.0, .1, .4], [-.42, 1.05, -.1, .42]].forEach(([x, y, z, r]) => put(pot, ball(r, '#5fb456'), x, y, z)); pot.userData.h = 1.7; items.push(pot);
+  let y = 0; items.forEach(m => { m.userData.y = y; y += m.userData.h; g.add(m); }); g.userData = { items, top: y };
   return g;
 }
-
-export function diner() {
+export function truck() {
   const g = G();
-  put(g, plane(60, 90, '#c9a27a'), 0, 0, 20).rotation.x = -Math.PI / 2;
-  for (let z = -8; z < 60; z += 3) { const l = box(60, .02, .07, '#a98360', 0); l.castShadow = false; put(g, l, 0, .01, z); }
-  put(g, box(36, 14, .6, '#f3e2c2', 0), 0, 7, -6); put(g, box(36, 3.2, .7, '#b5553f', 0), 0, 1.6, -5.95);
-  put(g, sign(11, 2.3, '마을식당', '#7d3328', '#ffe9b8', .66), 0, 11.6, -5.6);
-  [['국밥 9,000', -6.2, 8.6], ['비빔밥 8,500', -6.2, 6.9], ['제육 9,500', 6.2, 8.6], ['김치찌개 9,000', 6.2, 6.9]].forEach(([t, x, y]) => put(g, sign(4.6, 1.2, t, '#fffaf0', '#33292a', .5), x, y, -5.6));
-  const t = G(); put(t, box(7.2, .35, 3.4, '#a86f43', .1), 0, 2.55, 0); [[-3.1, 1.2], [3.1, 1.2], [-3.1, -1.2], [3.1, -1.2]].forEach(([x, z]) => put(t, box(.35, 2.4, .35, '#7d5231', .05), x, 1.2, z)); g.add(t);
-  g.userData.stack = [];
-  [[-2.0, 4], [2.05, 4]].forEach(([x, n], k) => { for (let i = 0; i < n; i++) { const b = bowl(); put(g, b, x + Math.sin(i * 2.1 + k) * .07, 2.73 + i * .42, .1); g.userData.stack.push(b); } });
-  g.userData.bowl = bowl(true); put(g, g.userData.bowl, 0, 2.73, .75);
-  g.userData.next = bowl(true); put(g, g.userData.next, 1.35, 2.73, .95);
-  put(g, box(1.7, 1.9, 1.7, '#7d5231', .1), 0, .95, -2.3);
+  put(g, box(4.4, 5, 7.6, '#f7f5ef', .12), 0, 4, -.4); put(g, box(4.46, .5, 7.66, '#3f7fc4', .05), 0, 2.4, -.4);
+  put(g, box(4, 3.4, 2.6, '#3f7fc4', .25), 0, 2.7, -5.6);
+  put(g, box(3.7, 4.2, .1, '#4b4640', 0), 0, 4, 3.42); [-2.9, 2.9].forEach(x => put(g, box(1.7, 4.4, .14, '#ffffff', .04), x, 4, 3.6, x > 0 ? -.35 : .35));
+  put(g, carton(1.7, 1.3, .8), -.8, 1.95, 3.3); put(g, carton(1.5, 1.1, .8, '#b98a55'), .9, 1.95, 3.3); put(g, carton(1.3, 1, .7, '#d3a873'), -.7, 3.25, 3.3);
+  put(g, sign(3.4, .95, '마을이사', '#ffe27a', '#1b2150', .68), 0, 5.7, 3.72);
+  [[-2, 2], [2, 2], [-2, -4.8], [2, -4.8]].forEach(([x, z]) => { const w = cyl(.85, .85, .6, '#2a2c32'); w.rotation.z = Math.PI / 2; w.position.set(x, .85, z); g.add(w); });
   return g;
 }
 

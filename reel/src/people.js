@@ -63,6 +63,11 @@ function face(name) {
         both((x, s) => { g.fillStyle = '#ee8570cc'; g.beginPath(); g.ellipse(x + s * (42 + o), 350, 88 + o, 78, 0, 0, 7); g.fill(); g.strokeStyle = '#b4523f'; g.lineWidth = 8; g.beginPath(); g.arc(x + s * (42 + o), 350, 80, s > 0 ? -.4 : Math.PI - .9, s > 0 ? .9 : Math.PI + .4); g.stroke(); });
         g.fillStyle = INK; g.beginPath(); g.ellipse(cx, 372, 26 - o, 15 + o, 0, 0, 7); g.fill();
         sweat(80, 110 + o * 2, 1.1); sweat(520, 90 + o * 3, .9); break; }
+      case 'strain': case 'strain2': {
+        const o = name === 'strain2' ? 10 : 0;
+        both((x, s) => { line(20, [x - s * 48, ey - 36], [x + s * 30, ey]); line(20, [x + s * 30, ey], [x - s * 48, ey + 36]); }); blush('#ee8570cc');
+        g.fillStyle = '#fff'; g.strokeStyle = INK; g.lineWidth = 12; g.beginPath(); g.roundRect(cx - 92, 340 - o / 2, 184, 66 + o, 20); g.fill(); g.stroke(); for (let i = -1; i < 2; i++) line(7, [cx + i * 45, 343], [cx + i * 45, 402]); line(7, [cx - 88, 373], [cx + 88, 373]);
+        sweat(66, 120 + o * 3, 1.2); sweat(534, 96 + o * 4, 1); break; }
       case 'run': both((x, s) => { line(20, [x - s * 48, ey - 40], [x + s * 30, ey]); line(20, [x + s * 30, ey], [x - s * 48, ey + 40]); }); mouth(66, 78, 385); sweat(70, 130, 1.2); sweat(530, 100, 1); break;
       case 'love': both(x => { g.fillStyle = INK; dot(x, ey, 32); g.fillStyle = '#fff'; dot(x + 10, ey - 12, 12); dot(x - 9, ey + 11, 6); }); blush('#f2708088'); arc(cx, 335, 48, .15 * Math.PI, .85 * Math.PI); break;
       case 'lovetalk': both(x => { g.fillStyle = INK; dot(x, ey, 32); g.fillStyle = '#fff'; dot(x + 10, ey - 12, 12); }); blush('#f2708088'); mouth(44, 36, 365); break;
