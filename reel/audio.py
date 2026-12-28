@@ -60,7 +60,7 @@ for a, z in [(0, C['s1'][1]), (C['s4'][0], C['s4'][1])]:  # 짐 들고 비틀거
 c3 = ST['s3'] + .75
 for i, x in enumerate(np.arange(c3, C['s3'][1], 1 / 6.8)): put(sfx, step(), x, .42)
 for x in np.arange(c3, C['s3'][1], .25): put(sfx, tick(), x, .13)
-put(sfx, whoosh(.3, False), L['c3']['at'] + 1.05, .3); put(sfx, thud(), L['c3']['at'] + 1.35, .6); put(sfx, ding(), ST['s5'] + 1.35, .2)
+put(sfx, whoosh(.3, False), L['c3']['at'] + L['c3']['dur'] - .35, .3); put(sfx, thud(), L['c3']['at'] + L['c3']['dur'] - .05, .6); put(sfx, ding(), ST['s5'] + 1.35, .2)
 lo = ST['s6'] + .85; d = 2.0; t = tt(d); put(sfx, lp(noise(d), 750) * np.minimum(1, t / .15) * np.exp(-np.maximum(0, t - .5) * 2.2) * 1.6, lo - .1, .5); put(sfx, whoosh(.35), ST['s6'] + .18, .3)
 put(sfx, ding(), L['n6']['at'] + .55, .22)
 q0, q1 = C['s7'][0] + .2, L['c7']['at'] - .2; d = q1 - q0; t = tt(d); put(sfx, np.sin(2 * np.pi * 4300 * t) * (np.sin(2 * np.pi * 24 * t) > 0) * ((t % .9) < .32), q0, .022)

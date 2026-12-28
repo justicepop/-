@@ -151,10 +151,10 @@ const SC = {
     return () => { badge('3일차', 1); const left = Math.max(0, 299 - Math.floor(r * 95)); outlined(`${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`, 420, 170, 1, left < 130 ? '#ff5b4d' : '#fff', .17); caption(t, 'n3', 1450); };
   },
   s4(t) {
-    show('plaza', 'g1'); const u = t - C.s4[0], hit = L.c3.at + 1.35, b = t > hit; h1.at(0, 0, 0); haul(t, b ? 1.5 : 1); h1.face(b ? 'shock' : strain(t)); if (b) h1.body.position.y -= .28 * Math.exp(-(t - hit) * 7);
-    queue.forEach((p, i) => { p.root.visible = true; const give = i === 0 && t > L.c3.at + 1.05; p.at(i === 1 ? 5.7 : i ? 5.0 - i * .24 : 3.3, 0, i ? 1.6 + i * 2.7 : .9, i ? -PI + .12 : -.75); const st = S(t * 4 + i * 1.3); p.load.visible = !give;
+    show('plaza', 'g1'); const u = t - C.s4[0], hit = L.c3.at + L.c3.dur - .05, b = t > hit; h1.at(0, 0, 0); haul(t, b ? 1.5 : 1); h1.face(b ? 'shock' : strain(t)); if (b) h1.body.position.y -= .28 * Math.exp(-(t - hit) * 7);
+    queue.forEach((p, i) => { p.root.visible = true; const give = i === 0 && t > hit - .3; p.at(i === 1 ? 5.7 : i ? 5.0 - i * .24 : 3.3, 0, i ? 1.6 + i * 2.7 : .9, i ? -PI + .12 : -.75); const st = S(t * 4 + i * 1.3); p.load.visible = !give;
       p.pose({ aL: give ? -1.2 : -3.0, aR: give ? -1.2 : -3.0, zL: .02, zR: -.02, hz: S(t * 3 + i) * .05, bob: Math.abs(st) * .08 }); p.face(i === 0 && talking(t, 'c3') ? 'happy' : 'smile'); });
-    extra.visible = t > L.c3.at + 1.05; const q3 = k(t, L.c3.at + 1.05, hit), top = pile.userData.top - .55; extra.position.set(lerp(3.2, S(t * 3.1 - 2.2) * .4, q3), lerp(0, top, q3) + S(q3 * PI) * 3.2, 0); extra.rotation.z = (1 - q3) * 3 + (b ? S(t * 3.1 - 2.2) * .13 : 0);
+    extra.visible = t > hit - .3; const q3 = k(t, hit - .3, hit), top = pile.userData.top - .55; extra.position.set(lerp(3.2, S(t * 3.1 - 2.2) * .4, q3), lerp(0, top, q3) + S(q3 * PI) * 3.2, 0); extra.rotation.z = (1 - q3) * 3 + (b ? S(t * 3.1 - 2.2) * .13 : 0);
     const q = io(k(u, .35, 2.0)), q2 = io(k(t, L.c3.at - .35, L.c3.at + .05)); const far = [lerp(.4, -4.5, q), lerp(5.6, 17.5, q), lerp(17.0, 37, q), lerp(0, 1.7, q), lerp(6.1, 3.2, q), lerp(0, 9, q)], near = [-2.2, 6.8, 21, 1.0, 7.1, 0];
     view(...far.map((x, i) => lerp(x, near[i], q2)), 40); light(DAY);
     return () => { badge('7일차', k(u, 0, .25)); caption(t, 'n4', 1470); if (t > L.c3.at) say(t, 'c3', queue[0].headWorld(), C.s4[1], -30, 0); if (t > hit + .1) outlined('열 번째 등장', 1470, 92, k(t, hit + .1, hit + .25), '#ffe27a'); };
