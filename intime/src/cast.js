@@ -3,12 +3,17 @@ import { person, box, canvasTex } from '/reel/src/people.js';
 const attach = (P, m, x, y, z) => { m.position.set(x, y, z); P.head.add(m); return m; };
 export const SKIN = { haru: '#dfae82', will: '#e7b48f' };
 export function haruchi() {
-  const p = person({ skin: SKIN.haru, hair: '#3a2e28', shirt: '#8d9391', pants: '#4a5260', style: 'mop', fore: 1.0 });
+  const p = person({ skin: SKIN.haru, hair: '#3a2e28', shirt: '#8d9391', pants: '#4a5260', style: 'mop', fore: 1.0, shoes: '#a9adb8' });
   attach(p, box(.62, .62, .6, '#3a2e28', .16), -.72, 1.72, .5); attach(p, box(.5, .5, .5, '#433630', .14), -.86, 1.4, .42);
   const mk = s => canvasTex(512, 512, g => { g.fillStyle = '#ffe873'; g.fillRect(0, 0, 512, 512); const q = g.createLinearGradient(0, 512, 0, 380); q.addColorStop(0, '#e8c94e'); q.addColorStop(1, '#ffe87300'); g.fillStyle = q; g.fillRect(0, 380, 512, 132); g.fillStyle = '#d6402f'; g.font = '900 430px P'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(s, 256, 282); });
-  p.note = attach(p, new THREE.Mesh(new THREE.PlaneGeometry(1.2, 1.2), new THREE.MeshStandardMaterial({ map: mk('?'), side: THREE.DoubleSide, roughness: .9 })), .2, 1.62, .95); p.note.rotation.set(-.1, 0, -.07); p.note.castShadow = true; p.face('haru'); return p;
+  p.note = attach(p, new THREE.Mesh(new THREE.PlaneGeometry(1.2, 1.2), new THREE.MeshStandardMaterial({ map: mk('?'), roughness: .9 })), .2, 1.62, .95); p.note.add(new THREE.Mesh(new THREE.PlaneGeometry(1.2, 1.2), new THREE.MeshBasicMaterial({ color: '#cfae45', side: THREE.BackSide }))); p.note.rotation.set(-.1, 0, -.07); p.note.castShadow = true; p.face('haru'); return p;
 }
-export const will = () => person({ skin: SKIN.will, hair: '#4a3324', shirt: '#7a828c', pants: '#39404c', style: 'short', fore: 1.0 });
+export const WORK = '#48505a', STRIPE = '#f08a3c'; // 윌의 작업복: 짙은 회색 + 주황 띠
+export function will() {
+  const p = person({ skin: SKIN.will, hair: '#8a5a30', shirt: WORK, pants: '#2f343d', style: 'short', fore: .9 });
+  const add = (g, w, h, d, x, y, z, c) => { const m = box(w, h, d, c, .03); m.position.set(x, y, z); g.add(m); };
+  add(p.body, 2.1, .26, 1.2, 0, 2.95, 0, STRIPE); add(p.body, .5, .34, .1, .55, 3.5, .5, '#e9e2d2'); [p.armL, p.armR].forEach(a => add(a, .92, .2, .92, 0, -.72, 0, STRIPE)); return p;
+}
 export const mother = () => person({ skin: '#eec09a', hair: '#6b4229', shirt: '#f0bf3e', pants: '#5a5f73', style: 'long', fore: .8 });
 export function centuryMan() {
   const p = person({ skin: '#ecc6a4', hair: '#2a2422', shirt: '#6d5a48', pants: '#37312d', style: 'short', fore: .8 });

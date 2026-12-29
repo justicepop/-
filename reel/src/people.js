@@ -48,6 +48,7 @@ function face(name) {
     const smileEyes = () => both(x => arc(x, ey + 22, 42, Math.PI * 1.12, Math.PI * 1.88));
     switch (name) {
       case 'smile': eye(); blush('#f2917d88'); arc(cx, 318, 62, .18 * Math.PI, .82 * Math.PI); break;
+      case 'smileblink': both(x => { g.lineWidth = 12; arc(x, ey - 14, 34, Math.PI * .15, Math.PI * .85); }); blush('#f2917d88'); arc(cx, 318, 62, .18 * Math.PI, .82 * Math.PI); break;
       case 'happy': smileEyes(); blush('#f2917d99'); grin(); break;
       case 'talk': smileEyes(); blush('#f2917d99'); arc(cx, 335, 50, .15 * Math.PI, .85 * Math.PI); break;
       case 'shock': wide(); mouth(42, 62, 385); break;
@@ -60,6 +61,7 @@ function face(name) {
         else both(x => { const X = x * .7 + cx * .3; g.fillStyle = INK; g.beginPath(); g.ellipse(X, ey + 30, r * .86, r * 1.15, 0, 0, 7); g.fill(); g.fillStyle = '#fff'; dot(X + r * .25, ey + 30 - r * .42, r * .3); });
         if (name === 'harutalk') mouth(34, 24, 372, false); else if (w) mouth(26, 34, 385, false); else if (a) mouth(44, 34, 378); else line(15, [cx - 44, 372], [cx + 44, 370]); break; }
       case 'tired': both(x => { g.fillStyle = INK; g.beginPath(); g.arc(x, ey + 6, 30, 0, Math.PI); g.fill(); line(14, [x - 44, ey + 4], [x + 44, ey + 4]); line(6, [x - 26, ey + 58], [x + 26, ey + 58]); }); line(14, [cx - 44, 372], [cx + 44, 372]); break;
+      case 'tireddown': case 'tiredblink': both(x => { line(14, [x - 44, ey + 22], [x + 44, ey + 22]); line(6, [x - 26, ey + 58], [x + 26, ey + 58]); }); line(14, [cx - 44, 372], [cx + 44, 372]); break;
       case 'blow': both(x => arc(x, ey - 6, 34, Math.PI * .12, Math.PI * .88)); blush('#f2917d88'); g.fillStyle = '#4b1414'; dot(cx, 370, 24); break;
       case 'flat': both(x => { g.fillStyle = INK; dot(x, ey, 24); }); line(16, [cx - 48, 360], [cx + 48, 360]); break;
       case 'flattalk': both(x => { g.fillStyle = INK; dot(x, ey, 24); }); mouth(34, 26, 362, false); break;
