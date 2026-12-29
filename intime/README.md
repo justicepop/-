@@ -2,11 +2,12 @@
 
 `reel/`의 블록 캐릭터 엔진을 같이 쓴다. 처음 한 번은 `cd reel && npm install`.
 
-- `src/lib.js` 렌더러, 손목 숫자, 자막, 영수증 / `src/cast.js` 등장인물 / `src/sets.js` 배경 / `src/synth.py` 효과음 도구
-- `ep1/` 1편: `timeline.json`(대사와 시간), `main.js`(장면), `audio.py`(소리), `voice/`(내레이션)
+- `src/lib.js` 렌더러, 손목 숫자, 자막 / `src/look.js` 외곽선, 하늘, 배경 흐림, 시간 태그 / `src/cast.js` 등장인물 / `src/world.js` 넓은 배경(거리, 저택, 술집, 창고 등), `src/sets.js` 카페 / `src/synth.py` 효과음 도구
+- `ep1/` 1편: `timeline.json`(대사와 시간), `main.js`(장면), `audio.py`(소리), `cut.py`(목소리 원본을 문장별로 자르고 timeline.json 생성), `voice/src.mp3`(내레이션 원본)
 
 ```
 export NODE_PATH=$(npm root -g)
+python3 intime/ep1/cut.py                             # 목소리와 시간표
 node intime/render.js ep1 stills 0.8,2.6 /tmp/st      # 장면 확인
 node intime/render.js ep1 cover intime/ep1/cover.png  # 표지
 node intime/render.js ep1 video intime/ep1/build/video.mp4

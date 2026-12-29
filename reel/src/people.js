@@ -54,6 +54,7 @@ function face(name) {
       case 'shock': wide(); mouth(42, 62, 385); break;
       case 'shockshut': wide(); line(16, [cx - 34, 375], [cx + 34, 375]); break;
       // 하루치 전용: 작은 점눈 + 짧은 일자 입
+      case 'harusmile': both(x => { const X = x * .7 + cx * .3; g.fillStyle = INK; g.beginPath(); g.ellipse(X, ey + 30, 25, 33, 0, 0, 7); g.fill(); g.fillStyle = '#fff'; dot(X + 7, ey + 18, 9); }); blush('#f2917d66'); arc(cx, 338, 46, .16 * Math.PI, .84 * Math.PI, 14); break;
       case 'haru': case 'harutalk': case 'harublink': case 'haruwide': case 'haruaha': {
         const w = name === 'haruwide', a = name === 'haruaha', r = w ? 46 : a ? 36 : 28;
         if (name === 'harublink') both(x => line(13, [x - 26, ey + 34], [x + 26, ey + 34]));

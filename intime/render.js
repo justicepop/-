@@ -13,7 +13,7 @@ const save = async (p, t, f) => fs.writeFileSync(f, Buffer.from(await p.evaluate
     if (!part) fs.rmSync(dir, { recursive: true, force: true }); fs.mkdirSync(dir, { recursive: true }); fs.readdirSync(dir).filter(f => parseInt(f) >= n).forEach(f => fs.unlinkSync(dir + '/' + f));
     const todo = [...Array(n).keys()].filter(i => !part || part.some(([x, y]) => i / fps >= x - .05 && i / fps < y + .05)); let next = 0; const s = Date.now();
     await Promise.all([...Array(4)].map(async () => { const [br, p] = await open(); while (next < todo.length) { const i = todo[next++]; await save(p, i / fps, `${dir}/${String(i).padStart(5, '0')}.jpg`); if (i % 100 === 0) console.log(i, '/', n, ((Date.now() - s) / 1000).toFixed(0) + 's'); } await br.close(); }));
-    const ff = spawn('ffmpeg', ['-y', '-loglevel', 'error', '-framerate', String(fps), '-i', dir + '/%05d.jpg', '-c:v', 'libx264', '-preset', 'slow', '-crf', '17', '-pix_fmt', 'yuv420p', '-vf', 'scale=out_color_matrix=bt709:out_range=tv', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', a], { stdio: 'inherit' }); await new Promise(r => ff.on('close', r)); console.log('done', n, 'frames');
+    const ff = spawn('ffmpeg', ['-y', '-loglevel', 'error', '-framerate', String(fps), '-i', dir + '/%05d.jpg', '-c:v', 'libx264', '-preset', 'medium', '-crf', '20', '-pix_fmt', 'yuv420p', '-vf', 'scale=out_color_matrix=bt709:out_range=tv', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', a], { stdio: 'inherit' }); await new Promise(r => ff.on('close', r)); console.log('done', n, 'frames');
   }
   srv.close();
 })().catch(e => { console.error(e); process.exit(1); });

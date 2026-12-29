@@ -3,15 +3,15 @@ import * as THREE from 'three';
 import { box, canvasTex } from '/reel/src/people.js';
 await Promise.all([document.fonts.load('900 40px P', '가'), document.fonts.load('700 40px P', '가')]);
 export const W = 1080, H = 1920, PI = Math.PI, S = Math.sin;
-export const R = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+export const R = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true, alpha: true });
 R.setSize(W, H); R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap; R.toneMapping = THREE.NoToneMapping;
 export const out = document.createElement('canvas'); out.width = W; out.height = H; document.body.append(out);
 export const g2 = out.getContext('2d');
 export const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(40, W / H, .1, 600);
 const hemi = new THREE.HemisphereLight('#fff', '#b9a88c', 1.75), sun = new THREE.DirectionalLight('#fff', 2); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
-Object.assign(sun.shadow.camera, { left: -20, right: 20, top: 20, bottom: -20, near: 1, far: 120 }); sun.shadow.bias = -.0006; sun.shadow.normalBias = .04; sun.shadow.radius = 4;
+Object.assign(sun.shadow.camera, { left: -28, right: 28, top: 28, bottom: -28, near: 1, far: 120 }); sun.shadow.bias = -.0006; sun.shadow.normalBias = .04; sun.shadow.radius = 4;
 export const pt = [0, 1].map(() => { const p = new THREE.PointLight('#fff', 0, 60, 1.6); scene.add(p); return p; });
-scene.add(hemi, sun, sun.target);
+scene.add(hemi, sun, sun.target); [hemi, sun, ...pt].forEach(l => l.layers.enableAll());
 export const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), k = (t, a, b) => clamp((t - a) / (b - a)), io = u => u * u * (3 - 2 * u), lerp = (a, b, u) => a + (b - a) * u, outBack = u => 1 + 2.7 * (u - 1) ** 3 + 1.7 * (u - 1) ** 2;
 export const view = (px, py, pz, lx, ly, lz, fov = 40) => { cam.fov = fov; cam.position.set(px, py, pz); cam.up.set(0, 1, 0); cam.lookAt(lx, ly, lz); cam.updateProjectionMatrix(); sun.target.position.set(lx, 0, lz); };
 export const light = (m, a = 1) => { scene.background = new THREE.Color(m.bg); scene.fog = m.fog ? new THREE.Fog(m.fog[0], m.fog[1], m.fog[2]) : null; hemi.intensity = m.hemi * a; hemi.color.set(m.hc || '#fff'); hemi.groundColor.set(m.gc || '#b9a88c'); sun.intensity = m.sun * a; sun.color.set(m.sc); sun.position.copy(sun.target.position).add(new THREE.Vector3(...m.dir)); pt.forEach((p, i) => { const q = m.pt?.[i]; p.intensity = q ? q[1] * a : 0; if (q) { p.color.set(q[0]); p.position.set(...q[2]); } }); };
@@ -55,7 +55,7 @@ export function forearm(skin, sleeve, { upper = true, stripe } = {}) {
 // 모든 사람 손목의 작은 숫자판 (항상 카메라를 봄)
 export function wristLED(p, side = 'armL', w = 1.15) {
   const c = document.createElement('canvas'); c.width = 460; c.height = 150; const q = c.getContext('2d'), tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
-  const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 150 / 460), new THREE.MeshBasicMaterial({ map: tex, transparent: true })); m.renderOrder = 3; scene.add(m); m.visible = false; let cur = null;
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 150 / 460), new THREE.MeshBasicMaterial({ map: tex, transparent: true })); m.renderOrder = 3; scene.add(m); m.layers.set(1); m.visible = false; let cur = null;
   m.show = (s, W0 = w, pull = .78, keep = true) => { // pull: 몸에 가리지 않게 카메라 쪽으로 당기는 거리(화면 크기는 유지)
     if (cur !== s) { cur = s; q.clearRect(0, 0, 460, 150); q.fillStyle = '#15110cf5'; q.strokeStyle = YEL; q.lineWidth = 7; q.beginPath(); q.roundRect(5, 5, 450, 140, 36); q.fill(); q.stroke(); if (s.includes('년')) { q.font = '900 104px P'; q.textAlign = 'center'; q.textBaseline = 'middle'; q.fillStyle = YEL; q.fillText(s, 230, 80); } else seg(q, s, 230, 76, Math.min(106, 106 * 412 / segW(s, 106)), YEL, .8); tex.needsUpdate = true; }
     p.root.updateMatrixWorld(true); const v = p[side].localToWorld(new THREE.Vector3(0, -1.45, 0)), d = cam.position.clone().sub(v), D = d.length(); d.normalize(); m.position.copy(v).addScaledVector(d, pull); W0 *= (D - pull) / (D - .78); cam.updateMatrixWorld(); const n = m.position.clone().project(cam), hw = W0 / 2 / (cam.position.distanceTo(m.position) * Math.tan(cam.fov * PI / 360) * W / H), lim = Math.max(0, .935 - hw); if (keep && Math.abs(n.x) > lim && Math.abs(n.x) < 1.3) { n.x = Math.sign(n.x) * lim; m.position.copy(n.unproject(cam)); } m.quaternion.copy(cam.quaternion); m.scale.setScalar(W0); m.visible = true; }; leds.push(m); return m;
@@ -98,10 +98,10 @@ export const vignette = (a = .5) => { const g = g2.createRadialGradient(W / 2, H
 export const flash = (a, c = '255,255,255') => { if (a > 0) { g2.fillStyle = `rgba(${c},${a})`; g2.fillRect(0, 0, W, H); } };
 
 // ---- 실행 ----
-export function start(TL, SC, coverFn) {
+export function start(TL, SC, coverFn, paint = () => { R.render(scene, cam); g2.drawImage(R.domElement, 0, 0); }) {
   const C = TL.scenes, ids = Object.keys(C);
-  const draw = t => { leds.forEach(m => m.visible = false); const id = ids.find(q => t >= C[q][0] - 1e-6 && t < C[q][1] - 1e-6) || ids.at(-1); const ov = SC[id](t, t - C[id][0]); cam.updateMatrixWorld(); R.render(scene, cam); g2.drawImage(R.domElement, 0, 0); ov(); };
+  const draw = t => { leds.forEach(m => m.visible = false); const id = ids.find(q => t >= C[q][0] - 1e-6 && t < C[q][1] - 1e-6) || ids.at(-1); const ov = SC[id](t, t - C[id][0]); cam.updateMatrixWorld(); paint(); ov(); };
   window.frame = async (t, q = .95) => { draw(t); const b = await new Promise(r => out.toBlob(r, 'image/jpeg', q)), u = new Uint8Array(await b.arrayBuffer()); let s = ''; for (let i = 0; i < u.length; i += 32768) s += String.fromCharCode(...u.subarray(i, i + 32768)); return btoa(s); };
-  window.cover = () => { leds.forEach(m => m.visible = false); const ov = coverFn(); cam.updateMatrixWorld(); R.render(scene, cam); g2.drawImage(R.domElement, 0, 0); ov(); return out.toDataURL('image/png').split(',')[1]; };
+  window.cover = () => { leds.forEach(m => m.visible = false); const ov = coverFn(); cam.updateMatrixWorld(); paint(); ov(); return out.toDataURL('image/png').split(',')[1]; };
   window.ready = true;
 }
