@@ -55,6 +55,7 @@ function face(name) {
       case 'shockshut': wide(); line(16, [cx - 34, 375], [cx + 34, 375]); break;
       // 하루치 전용: 작은 점눈 + 짧은 일자 입
       case 'harusmile': both(x => { const X = x * .7 + cx * .3; g.fillStyle = INK; g.beginPath(); g.ellipse(X, ey + 30, 25, 33, 0, 0, 7); g.fill(); g.fillStyle = '#fff'; dot(X + 7, ey + 18, 9); }); blush('#f2917d66'); arc(cx, 338, 46, .16 * Math.PI, .84 * Math.PI, 14); break;
+      case 'harusmileblink': both(x => { const X = x * .7 + cx * .3; line(13, [X - 26, ey + 32], [X + 26, ey + 32]); }); blush('#f2917d66'); arc(cx, 338, 46, .16 * Math.PI, .84 * Math.PI, 14); break;
       case 'haru': case 'harutalk': case 'harublink': case 'haruwide': case 'haruaha': {
         const w = name === 'haruwide', a = name === 'haruaha', r = w ? 46 : a ? 36 : 28;
         if (name === 'harublink') both(x => line(13, [x - 26, ey + 34], [x + 26, ey + 34]));
@@ -64,6 +65,8 @@ function face(name) {
       case 'tired': both(x => { g.fillStyle = INK; g.beginPath(); g.arc(x, ey + 6, 30, 0, Math.PI); g.fill(); line(14, [x - 44, ey + 4], [x + 44, ey + 4]); line(6, [x - 26, ey + 58], [x + 26, ey + 58]); }); line(14, [cx - 44, 372], [cx + 44, 372]); break;
       case 'tireddown': case 'tiredblink': both(x => { line(14, [x - 44, ey + 22], [x + 44, ey + 22]); line(6, [x - 26, ey + 58], [x + 26, ey + 58]); }); line(14, [cx - 44, 372], [cx + 44, 372]); break;
       case 'blow': both(x => arc(x, ey - 6, 34, Math.PI * .12, Math.PI * .88)); blush('#f2917d88'); g.fillStyle = '#4b1414'; dot(cx, 370, 24); break;
+      case 'worry': case 'worryblink': both((x, s) => { if (name === 'worry') { g.fillStyle = '#fff'; dot(x, ey + 8, 38); g.strokeStyle = INK; g.lineWidth = 7; g.beginPath(); g.arc(x, ey + 8, 38, 0, 7); g.stroke(); g.fillStyle = INK; dot(x, ey + 10, 20); g.fillStyle = '#fff'; dot(x + 7, ey + 3, 7); } else line(13, [x - 34, ey + 14], [x + 34, ey + 14]); line(13, [x - s * 34, ey - 66], [x + s * 40, ey - 46]); }); arc(cx, 402, 40, Math.PI * 1.18, Math.PI * 1.82, 15); break;
+      case 'resolve': both((x, s) => { g.fillStyle = INK; dot(x, ey + 12, 28); g.fillStyle = '#fff'; dot(x + 8, ey + 2, 9); line(15, [x - s * 42, ey - 40], [x + s * 34, ey - 56]); }); line(15, [cx - 36, 374], [cx + 36, 374]); break;
       case 'flat': both(x => { g.fillStyle = INK; dot(x, ey, 24); }); line(16, [cx - 48, 360], [cx + 48, 360]); break;
       case 'flattalk': both(x => { g.fillStyle = INK; dot(x, ey, 24); }); mouth(34, 26, 362, false); break;
       case 'shout': both((x, s) => { line(20, [x - s * 48, ey - 40], [x + s * 30, ey]); line(20, [x + s * 30, ey], [x - s * 48, ey + 40]); }); mouth(82, 66, 375); break;

@@ -49,7 +49,7 @@ export function forearm(skin, sleeve, { upper = true, stripe } = {}) {
   add(box(2.5, .92, .9, skin, .16), .05); add(box(.92, 1.1, 1.06, skin, .24), -1.55); add(box(.62, .3, .5, skin, .13), -1.42, .6, .22); [-.27, 0, .27].forEach(y => { const f = box(.44, .05, .02, darker(skin, .7), 0); f.castShadow = false; add(f, -1.6, y - .03, .53); });
   const c = document.createElement('canvas'); c.width = 1000; c.height = 340; const q = c.getContext('2d'), tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
   const m = add(new THREE.Mesh(new THREE.PlaneGeometry(2.1, .714), new THREE.MeshBasicMaterial({ map: tex, transparent: true })), -.02, 0, .475); m.renderOrder = 2;
-  let cur = null; g.set = (s, col = YEL) => { if (cur === s + col) return; cur = s + col; q.clearRect(0, 0, 1000, 340); q.fillStyle = '#15110cf0'; q.beginPath(); q.roundRect(14, 24, 972, 292, 60); q.fill(); const yr = s.includes('년'), h = Math.min(yr ? 246 : 190, 190 * 880 / segW(s, 190)); seg(q, s, 500, 170, h, col, 1.1, !yr); tex.needsUpdate = true; };
+  let cur = null; g.set = (s, col = YEL) => { if (cur === s + col) return; cur = s + col; q.clearRect(0, 0, 1000, 340); q.fillStyle = '#15110cf0'; q.beginPath(); q.roundRect(14, 24, 972, 292, 60); q.fill(); const yr = s.includes('년'), h = Math.min(yr ? 246 : 190, 190 * (yr && s.length > 5 ? 760 : 880) / segW(s, 190)); seg(q, s, 500, 170, h, col, 1.1, !yr); tex.needsUpdate = true; };
   g.digits = m; return g;
 }
 // 모든 사람 손목의 작은 숫자판 (항상 카메라를 봄)
