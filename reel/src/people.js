@@ -52,6 +52,15 @@ function face(name) {
       case 'talk': smileEyes(); blush('#f2917d99'); arc(cx, 335, 50, .15 * Math.PI, .85 * Math.PI); break;
       case 'shock': wide(); mouth(42, 62, 385); break;
       case 'shockshut': wide(); line(16, [cx - 34, 375], [cx + 34, 375]); break;
+      // 하루치 전용: 작은 점눈 + 짧은 일자 입
+      case 'haru': case 'harutalk': case 'harublink': case 'haruwide': case 'haruaha': {
+        const w = name === 'haruwide', a = name === 'haruaha', r = w ? 46 : a ? 36 : 28;
+        if (name === 'harublink') both(x => line(13, [x - 26, ey + 34], [x + 26, ey + 34]));
+        else if (w) both(x => { g.fillStyle = '#fff'; dot(x * .7 + cx * .3, ey + 30, r + 8); g.strokeStyle = INK; g.lineWidth = 8; g.beginPath(); g.arc(x * .7 + cx * .3, ey + 30, r + 8, 0, 7); g.stroke(); g.fillStyle = INK; dot(x * .7 + cx * .3, ey + 30, 19); });
+        else both(x => { const X = x * .7 + cx * .3; g.fillStyle = INK; g.beginPath(); g.ellipse(X, ey + 30, r * .86, r * 1.15, 0, 0, 7); g.fill(); g.fillStyle = '#fff'; dot(X + r * .25, ey + 30 - r * .42, r * .3); });
+        if (name === 'harutalk') mouth(34, 24, 372, false); else if (w) mouth(26, 34, 385, false); else if (a) mouth(44, 34, 378); else line(15, [cx - 44, 372], [cx + 44, 370]); break; }
+      case 'tired': both(x => { g.fillStyle = INK; g.beginPath(); g.arc(x, ey + 6, 30, 0, Math.PI); g.fill(); line(14, [x - 44, ey + 4], [x + 44, ey + 4]); line(6, [x - 26, ey + 58], [x + 26, ey + 58]); }); line(14, [cx - 44, 372], [cx + 44, 372]); break;
+      case 'blow': both(x => arc(x, ey - 6, 34, Math.PI * .12, Math.PI * .88)); blush('#f2917d88'); g.fillStyle = '#4b1414'; dot(cx, 370, 24); break;
       case 'flat': both(x => { g.fillStyle = INK; dot(x, ey, 24); }); line(16, [cx - 48, 360], [cx + 48, 360]); break;
       case 'flattalk': both(x => { g.fillStyle = INK; dot(x, ey, 24); }); mouth(34, 26, 362, false); break;
       case 'shout': both((x, s) => { line(20, [x - s * 48, ey - 40], [x + s * 30, ey]); line(20, [x + s * 30, ey], [x - s * 48, ey + 40]); }); mouth(82, 66, 375); break;
@@ -79,7 +88,7 @@ function face(name) {
 }
 
 export function person(o = {}) {
-  const { skin = '#e7b48f', hair = '#2e2320', shirt = '#5aa', pants = '#2c3340', shoes = '#efece4', style = 'short', hat, tag, scale = 1, skirt, glasses } = o;
+  const { skin = '#e7b48f', hair = '#2e2320', shirt = '#5aa', pants = '#2c3340', shoes = '#efece4', style = 'short', hat, tag, scale = 1, skirt, glasses, fore = .55, sleeve } = o;
   const root = new THREE.Group(), body = new THREE.Group(); root.add(body);
   const P = { root, body };
   const limb = (x, y, w, h, top, tip, tipH, shoe) => {
@@ -92,8 +101,8 @@ export function person(o = {}) {
   P.legR = limb(-.5, 2, .96, 2, pants, shoes, .42, true);
   P.torso = box(2, 2.05, 1.06, shirt, .12); P.torso.position.y = 3; body.add(P.torso);
   if (skirt) { const sg = new THREE.CylinderGeometry(1.45, 1.8, 1.15, 4, 1).toNonIndexed(); sg.rotateY(Math.PI / 4); sg.computeVertexNormals(); const s = new THREE.Mesh(sg, mat(skirt)); s.scale.z = .68; s.position.y = 1.75; s.castShadow = true; body.add(s); }
-  P.armL = limb(1.46, 3.85, .86, 2, shirt, skin, .55);
-  P.armR = limb(-1.46, 3.85, .86, 2, shirt, skin, .55);
+  P.armL = limb(1.46, 3.85, .86, 2, sleeve || shirt, skin, fore);
+  P.armR = limb(-1.46, 3.85, .86, 2, sleeve || shirt, skin, fore);
   P.head = new THREE.Group(); P.head.position.y = 4.02; body.add(P.head);
   const h = box(1.76, 1.5, 1.45, skin, .16); h.position.y = .78; P.head.add(h);
   const fm = new THREE.MeshStandardMaterial({ map: face('smile'), transparent: true, roughness: .8 });
