@@ -37,7 +37,7 @@ put(music, pad([55, 82.4, 110, 164.8], 5.1), 0, .6); put(music, pad([440, 466.2]
 band(s0('b'), s0('d') + .05, 96); band(s0('d') + .1, L['d2']['caps'][1][1] - .05, 72, 0, .8)              # 규칙 설명, 방
 OUT = L['d2']['caps'][1][1] - .05; band(OUT, s0('f') + .02, 132, 2, 1.05)                                # 뛰기, 공장, 월세
 band(s0('f') + .1, s0('g1') + .1, 66, 0, 1.0, .5); put(music, pad([130.8, 196, 261.6, 329.6], 5.3), s0('f'), .5)  # 저녁
-put(music, pad([55, 82.4, 110], 2.6), s0('g1'), .6); STOP = 33.92; band(33.0, STOP, 104, 1, .55)         # 술집 음악이 뚝
+put(music, pad([55, 82.4, 110], 2.6), s0('g1'), .6); STOP = 33.92; band(33.0, STOP, 104, 1, .85)         # 술집 음악이 뚝
 put(music, pad([98, 116.5, 146.8], 4.9), 35.0, .32)
 for i, t in enumerate(np.arange(s0('h1'), 38.4, .31)): put(music, tom(), t, .4 + .06 * i)
 band(s0('h2'), s0('i') + .02, 150, 2, 1.0); [put(music, tom(), t, .6) for t in np.arange(s0('h2'), s0('i') - .1, .4)]
@@ -70,7 +70,7 @@ steps(s0('g1') + .2, s0('g2'), 2.1, .34); m = noise(1.0); t = tt(1.0); put(sfx, 
 put(sfx, creak(150), 33.36, .55); put(sfx, creak(120), 33.62, .45); put(sfx, hp(lp(noise(2.6), 700), 120) * np.sin(np.pi * tt(2.6) / 2.6), 33.5, .22); [put(sfx, step(), t, .7) for t in (34.1, 34.45, 34.8)]
 q = L['g2']['caps'][1][1]; put(sfx, stamp(), q, .5); put(sfx, bell(523.3, 2.2), q, .22); put(sfx, bell(622.3, 2.2), q + .08, .16)
 [put(sfx, step(), t, .4) for t in np.arange(36.6, 37.7, .22)]; put(sfx, stamp(), L['h1']['caps'][1][1], .45); put(sfx, whoosh(.25), 38.18, .5); put(sfx, glass(), 38.42, .75); put(sfx, stamp(), 38.42, .8)
-steps(s0('h2'), s0('i'), 4.6, .5, .3); put(sfx, whoosh(.3), 40.8, .3)
+steps(38.86, s0('h2'), 4.6, .45); steps(s0('h2'), s0('i'), 4.6, .5, .3); put(sfx, whoosh(.3), 40.8, .3)
 put(sfx, hp(lp(noise(6.4), 500), 90), s0('i'), .1); [put(sfx, beep(4300, .05) * .8, t + j * .07, .035) for t in np.arange(42.9, 48.6, .95) for j in range(3)] # 풀벌레
 [put(sfx, bell(f, .9), 49.1 + i * .13, .06 + .008 * i) for i, f in enumerate([523.3, 587.3, 659.3, 784, 880, 1046.5, 1174.7, 1318.5, 1568, 1760, 2093])]; coin(49.4, 20, 1)
 q = L['j2']['caps'][0][1] + .45; put(sfx, bell(1046.5, 1.6), 51.3, .16); put(sfx, stamp(), q + .5, .55); put(sfx, whoosh(.3, False), L['j3']['at'] - .4, .28); put(sfx, hp(lp(noise(2.9), 700), 150) * np.sin(np.pi * tt(2.9) / 2.9), 53.1, .2)

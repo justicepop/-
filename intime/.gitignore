@@ -1,4 +1,3 @@
 frames/
 build/
 __pycache__/
-voice/*.wav
