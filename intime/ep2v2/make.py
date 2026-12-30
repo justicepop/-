@@ -89,7 +89,7 @@ def mux():
     ps = []
     for v, E in ENDS.items():
         F = []; b0 = dict(a=100, c=110)[v]
-        for e, a, b in SEG: F += [f'{B}/p1/f/{f / FPS:.2f}.jpg' if e == 1 else f'{B}/p2/f/{f / FPS:.2f}.jpg' if any(x <= f < y for x, y in REDO) else f'{I}/ep2/frames/{f:05d}.jpg' for f in range(a, b)]
+        for e, a, b in SEG: F += [f'{B}/p1/f/{f / FPS:.2f}.jpg' if e == 1 else f'{B}/p2/f/{f / FPS:05.2f}.jpg' if any(x <= f < y for x, y in REDO) else f'{I}/ep2/frames/{f:05d}.jpg' for f in range(a, b)]
         F += [f'{B}/p2/f/{b0 + i / FPS:.2f}.jpg' for i in range(round(E['end'] * FPS))]; d = f'{B}/seq_{v}'; shutil.rmtree(d, ignore_errors=True); os.makedirs(d); j = START[2]
         for i, p in enumerate(F):
             assert os.path.exists(p), p; q = f'{d}/{i:05d}.jpg'; g = min(1, (j - i) / 7) if j - 7 < i < j else min(1, (i - j + 1) / 6) if j <= i < j + 5 else 1   # 밤 → 아침: 짧게 어두워졌다 밝아짐
