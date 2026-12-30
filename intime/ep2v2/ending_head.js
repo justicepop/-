@@ -18,6 +18,6 @@ const ending = (t, u, v) => {
     if (!dim) { redden(near ? 1 : .35); flash(.6 * Math.exp(-Math.max(0, hit) * 22)); if (E.lead) { const [s, a, b] = E.lead; if (u >= a - .03 && u < Math.min(b + .05, Z.near)) outlined(s, 1510, 92, k(u, a - .03, a + .1), '#fff', W / 2, .2); } return; }
     const f = io(k(u, Z.dim, Z.dim + .3)); g2.fillStyle = `rgba(3,3,8,${lerp(1, .8, f)})`; g2.fillRect(0, 0, W, H); if (!last) { g2.save(); g2.globalAlpha = .5 * f; plate(left, '', 'red', 540, 470, 1, { s: 1.18 }); g2.restore(); }
     if (last) { const a = u - E.flip; plate('00:00:01', '', 'red', 540, 470, k(a, 0, .14), { s: 1.3 + .12 * Math.exp(-(a % 1) * 7), sh: .6 * Math.exp(-a * 5) }); }
-    if (E.lead) outlined(E.lead[0], 668 - 44 * io(k(u, E.next - .05, E.next + .18)), 62, k(u, 2.24, 2.4), '#d9d9e4', W / 2, .2); const up2 = 44 * io(k(u, E.next - .05, E.next + .18)); E.lines.forEach(([s, a], i) => { if (u >= a - .03) outlined(s, 818 + i * 142 - up2, 106, k(u, a - .03, a + .12), '#fff', W / 2, .2); }); nextEp(k(u, E.next, E.next + .2)); vignette(.3);
+    if (E.lead) outlined(E.lead[0], 670 - 8 * io(k(u, E.next - .05, E.next + .18)), 62, k(u, 2.24, 2.4), '#d9d9e4', W / 2, .2); const up2 = 44 * io(k(u, E.next - .05, E.next + .18)); E.lines.forEach(([s, a], i) => { if (u >= a - .03) outlined(s, 818 + i * 142 - up2, 106, k(u, a - .03, a + .12), '#fff', W / 2, .2); }); nextEp(k(u, E.next, E.next + .2)); vignette(.3);
   };
 };
