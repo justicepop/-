@@ -42,5 +42,5 @@ fxp(tick(900, .06), ZERO, .7); fxp(clock(False), ZERO, .9)
 [b.__setitem__(slice(int((ZERO + .18) * SR), int(s0('h1') * SR)), 0) for b in (B.music, B.sfx)]                                                                           # 완전한 무음
 [fxp(clock(i % 2 == 0), i, 1.5 if i < 54 else 1.0) for i in range(47, 57)]; fxp(air(8, 90, 400), s0('h1'), .1)
 fxp(air(.3, 300, 2500), RISE, .5); fxp(thud(), RISE + .1, .4); fxp(step(), RISE + .5, .9); fxp(whoosh(.3), s0('i2') - .2, .4); steps(s0('i2') + .1, BLACK, 2.1, .7); fxp(air(3.8, 150, 1400), s0('i2'), .34); fxp(bell(130.8, 3.2), s0('i2') + .1, .35); fxp(whoosh(.2), s0('i3') - .12, .35); fxp(whoosh(.45), BLACK - .46, .5)
-level(.24, 2.1, .52); level(20.72, 21.95, .5) # 목소리가 묻히지 않게
+level(.24, 2.1, .4); level(13.6, 14.55, .55); level(20.72, 21.95, .5) # 목소리가 묻히지 않게
 cutoff(BLACK); lines = [l for l in J['lines'] if os.path.exists(f"{here}/voice/{l['id']}.wav")]; print('목소리', len(lines), '/', len(J['lines'])); finish(here, lines, sys.argv[1])
