@@ -1,0 +1,87 @@
+# 새 2편 = 1편 뒷부분(술집 창문 ~ 달빛 창고) + 2편 + 새 마무리(a, c 두 가지)
+#   python3 make.py          코드, 시간표, 소리 만들기 (build/p1, build/p2, build/mix_a.wav, build/mix_c.wav)
+#   python3 make.py frames   화면 새로 뽑기 / python3 make.py mux   영상 두 개로 묶기
+# 2편 화면은 ep2/frames 를 그대로 씀. 없으면 먼저 node intime/render.js ep2 video ... 를 실행
+import json, os, shutil, subprocess, sys, wave, numpy as np
+D = os.path.dirname(os.path.abspath(__file__)); I = D + '/..'; B = D + '/build'; SR = 48000; FPS = 30; os.makedirs(B + '/p1', exist_ok=True); os.makedirs(B + '/p2', exist_ok=True)
+rd = lambda p: open(p, encoding='utf8').read(); J1, J2 = [json.load(open(f'{I}/ep{e}/timeline.json')) for e in (1, 2)]
+# (원본 편, 첫 프레임, 끝 프레임): 말 사이의 빈 곳만 덜어냄
+SEG = [(1, 1068, 1092), (1, 1121, 1443), (2, 0, 754), (2, 773, 1112), (2, 1131, 1320), (2, 1350, 1521), (2, 1551, 1672)]
+START = np.cumsum([0] + [b - a for _, a, b in SEG]); E0 = START[-1] / FPS
+def out(ep, t): # 원본 시각 → 새 영상 시각
+    for (e, a, b), s in zip(SEG, START):
+        if e == ep and a - 30 * (s == 24) * .7 <= t * FPS < b: return (s + t * FPS - a) / FPS
+    raise ValueError((ep, t))
+# ---- 새 대사 자르기 ----
+def cut(id, a, b, tp):
+    subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-ss', str(a - .04), '-t', str(b - a + .13), '-i', D + '/voice/src.mp3', '-af', f'afade=t=in:d=0.02,afade=t=out:st={b - a + .09}:d=0.04,atempo={tp}', '-ac', '1', '-ar', str(SR), '-c:a', 'pcm_s16le', f'{D}/voice/{id}.wav'], check=True)
+cut('a1', .06, 1.57, 1.05); cut('a2', 2.08, 3.83, 1.05)
+ENDS = {'a': dict(lines=[['*백 년* 가진 나한테', 2.3], ['엄마는 올 수 있을까', 4.0]], next=5.95, end=7.45, vox=[(2, 'a1', 2.3), (2, 'a2', 4.0)]),
+        'c': dict(lead=['그 순간 난 몰랐음', .06, 1.83], lines=[['백 년을 갖고도', 2.3], ['*1초*가 모자라게 될 줄은', 3.75]], flip=3.75, next=5.65, end=7.2, vox=[(1, 'k1', .06), (1, 'k2', 2.3), (1, 'k3', 3.75)])}
+json.dump(ENDS, open(D + '/ends.json', 'w'), ensure_ascii=False, indent=1)
+# ---- 화면 코드 ----
+def sub(s, a, b, n=None): c = s.count(a); assert c and (n is None or c == n), (a, c); return s.replace(a, b)
+s = sub(sub(rd(I + '/ep1/main.js'), '/intime/ep1/timeline.json', '/intime/ep2v2/build/p1/timeline.json', 1), 'badge(1)', 'badge(2)'); open(B + '/p1/main.js', 'w').write(s)
+T1 = json.loads(json.dumps(J1)); g2 = next(l for l in T1['lines'] if l['id'] == 'g2'); g2['caps'] = [['', a, b] for _, a, b in g2['caps']] + [['여기서 *백 년*은', 35.75, 36.5]]; json.dump(T1, open(B + '/p1/timeline.json', 'w'), ensure_ascii=False)
+s = sub(sub(rd(I + '/ep2/main.js'), '/intime/ep2/timeline.json', '/intime/ep2v2/build/p2/timeline.json', 1), 'hms, forearm,', 'hms, forearm, wristLED,', 1); s = sub(s, '\nconst SC = {\n', '\n' + rd(D + '/ending_head.js') + 'const SC = {\n' + rd(D + '/ending.js'), 1); open(B + '/p2/main.js', 'w').write(s)
+T2 = json.loads(json.dumps(J2)); T2['scenes'].update(xa=[100, 108], xc=[110, 118]); json.dump(T2, open(B + '/p2/timeline.json', 'w'), ensure_ascii=False)
+NEW = [('p1', f / FPS) for e, a, b in SEG if e == 1 for f in range(a, b)] + [('p2', b0 + i / FPS) for v, b0 in (('a', 100), ('c', 110)) for i in range(round(ENDS[v]['end'] * FPS) + 4)]
+name = lambda p, t: f'{B}/{p}/f/{t:.2f}'.replace('/f/', '/f/') + '.jpg'
+def frames(todo):
+    env = dict(os.environ, NODE_PATH=subprocess.check_output(['npm', 'root', '-g'], text=True).strip()); n = 4; ps = []
+    for i in range(n):
+        ps.append(subprocess.Popen(['bash', '-c', ' && '.join(f"node {I}/render.js ep2v2/build/{p} stills {','.join(repr(round(t, 5)) for t in ts)} {B}/{p}/f" for p in ('p1', 'p2') if (ts := [t for q, t in todo[i::n] if q == p]))], env=env))
+    assert all(p.wait() == 0 for p in ps)
+# ---- 소리 ----
+def stems():
+    sys.path.insert(0, I + '/src'); src = rd(I + '/ep1/audio.py').split('# ---- 목소리 ----')[0]; g = {'__file__': os.path.abspath(I + '/ep1/audio.py'), '__name__': 'x'}; exec(src, g)
+    s2 = rd(I + '/ep2/audio.py').rsplit('cutoff(BLACK)', 1)[0]; h = {'__file__': os.path.abspath(I + '/ep2/audio.py'), '__name__': 'x'}; exec(s2, h); return {1: (g['music'], g['sfx']), 2: (h['B'].music, h['B'].sfx)}, h
+def piece(x, a, b, f): # 앞뒤로 f초씩 겹치게 잘라 부드럽게 이음
+    i, j, n = int(a * SR), int(b * SR), int(f * SR); y = np.zeros(j - i + 2 * n); lo, hi = max(0, i - n), min(len(x), j + n); y[lo - i + n:hi - i + n] = x[lo:hi]; r = np.sin(np.linspace(0, np.pi / 2, 2 * n)); y[:2 * n] *= r; y[-2 * n:] *= r[::-1]; return y
+def wav(p): w = wave.open(p); x = np.frombuffer(w.readframes(w.getnframes()), '<i2') / 32768; return x * .16 / np.sqrt(np.mean(x[np.abs(x) > .01] ** 2))
+def audio():
+    st, h = stems(); put, lp, hp, noise, tt = [h[q] for q in ('put', 'lp', 'hp', 'noise', 'tt')]; pad, bell, stamp, thud, whoosh, heart, tom, air = [h[q] for q in ('pad', 'bell', 'stamp', 'thud', 'whoosh', 'heart', 'tom', 'air')]
+    for v, E in ENDS.items():
+        end = E0 + E['end']; N = int((end + .1) * SR); m, x, vo = np.zeros(N), np.zeros(N), np.zeros(N)
+        for (e, a, b), s in zip(SEG, START):
+            for bus, src, f in ((m, st[e][0], .05), (x, st[e][1], .012)):
+                y = piece(src, a / FPS, b / FPS, f); k = int(s / FPS * SR) - int(f * SR); y, k = (y[-k:], 0) if k < 0 else (y, k); q = min(len(y), N - k); bus[k:k + q] += y[:q]
+        j = int(START[2] / FPS * SR); n = int(.7 * SR); m[j - n:j] *= np.linspace(1, .12, n); x[j - n:j] *= np.linspace(1, .3, n)    # 밤에서 아침으로
+        put(x, stamp(), .02, .6); put(x, bell(523.3, 1.8), .02, .16); put(m, pad([98, 116.5, 146.8], 1.6, .05), 0, .5)
+        c = int(E0 * SR); [b0.__setitem__(slice(c, None), 0) for b0 in (m, x)]
+        t = tt(1.95); put(m, pad([55, 58.3, 82.4], 1.95, .02) * np.linspace(.7, 1.3, len(t)), E0, .8)
+        for q, g in ((0, .95), (.85, 1.0), (1.7, 1.15)): put(x, stamp(), E0 + q, g); put(x, thud(), E0 + q, g)
+        put(x, whoosh(.5), E0 - .45, .5); put(x, heart(), E0 + .42, .7); put(x, heart(), E0 + 1.27, .8); c = int((E0 + 1.95) * SR); m[c:] = 0; x[c:] = 0          # 뚝 끊김
+        d = E['end'] - 2.2; put(m, pad([65.4, 77.8, 98, 130.8], d, .5), E0 + 2.2, .62); [put(x, h['clock'](i % 2 == 0), E0 + 2.3 + i, .55) for i in range(int(d))]
+        if E.get('flip'): put(x, stamp(), E0 + E['flip'], .75); put(x, h['beep'](988, .5) * np.exp(-tt(.5) * 5), E0 + E['flip'], .1); [put(x, heart(), E0 + E['flip'] + .55 + i * .8, .6) for i in range(2)]
+        q = E0 + E['next']; put(x, whoosh(.35), q - .33, .4); put(x, stamp(), q + .02, .8); [put(x, bell(f, 1.5), q + .02 + i * .05, .14) for i, f in enumerate([392, 523.3, 622.3])]
+        n = int(.35 * SR); c = int(end * SR); [b0.__setitem__(slice(c - n, c), b0[c - n:c] * np.linspace(1, 0, n)) or b0.__setitem__(slice(c, None), 0) for b0 in (m, x)]
+        log = []
+        for e, J in ((1, J1), (2, J2)):
+            for l in J['lines']:
+                try: o = .15 if (e, l['id']) == (1, 'h1') else out(e, l['at'])
+                except ValueError: continue
+                if e == 1 and l['id'] not in ('h1', 'h2', 'i1', 'i2'): continue
+                y = wav(f"{I}/ep{e}/voice/{l['id']}.wav"); put(vo, y, o); log.append((round(o, 2), round(o + len(y) / SR, 2), f"ep{e}", l['id']))
+        for e, id, u in E['vox']: y = wav(f"{D}/voice/{id}.wav" if e == 2 else f"{I}/ep1/voice/{id}.wav"); put(vo, y, E0 + u); log.append((round(E0 + u, 2), round(E0 + u + len(y) / SR, 2), 'end', id))
+        for p, r in zip(log, log[1:]): assert p[1] < r[0] + .12, (p, r)
+        env = np.clip(lp(np.abs(vo), 6) / .05, 0, 1); mix = m * .3 * (1 - .5 * env) + x * .55 * (1 - .5 * env) + vo; mix = np.tanh(mix * 1.1) / 1.1; mix *= .93 / np.abs(mix).max(); mix = mix[:int(end * SR)]
+        w = wave.open(f'{B}/mix_{v}.wav', 'wb'); w.setparams((1, 2, SR, 0, 'NONE', '')); w.writeframes((mix * 32767).astype('<i2').tobytes()); w.close(); json.dump(log, open(f'{B}/log_{v}.json', 'w')); print(v, '마무리 시작', round(E0, 2), '전체', round(end, 2), log[-4:])
+def mux():
+    from PIL import Image, ImageEnhance
+    ps = []
+    for v, E in ENDS.items():
+        F = []; b0 = dict(a=100, c=110)[v]
+        for e, a, b in SEG: F += [f'{B}/p1/f/{f / FPS:.2f}.jpg' if e == 1 else f'{I}/ep2/frames/{f:05d}.jpg' for f in range(a, b)]
+        F += [f'{B}/p2/f/{b0 + i / FPS:.2f}.jpg' for i in range(round(E['end'] * FPS))]; d = f'{B}/seq_{v}'; shutil.rmtree(d, ignore_errors=True); os.makedirs(d); j = START[2]
+        for i, p in enumerate(F):
+            assert os.path.exists(p), p; q = f'{d}/{i:05d}.jpg'; g = min(1, (j - i) / 7) if j - 7 < i < j else min(1, (i - j + 1) / 6) if j <= i < j + 5 else 1   # 밤 → 아침: 짧게 어두워졌다 밝아짐
+            if g < 1: ImageEnhance.Brightness(Image.open(p)).enhance(g).save(q, quality=95)
+            else: os.link(p, q)
+        o = f'{B}/intime_ep2_{v}.mp4'; ps.append(subprocess.Popen(f'''ffmpeg -y -loglevel error -framerate 30 -i {d}/%05d.jpg -i {B}/mix_{v}.wav -af "loudnorm=I=-14:TP=-1.2:LRA=7,aresample=48000" -c:v libx264 -preset medium -crf 20 -pix_fmt yuv420p -vf scale=out_color_matrix=bt709:out_range=tv -colorspace bt709 -color_primaries bt709 -color_trc bt709 -c:a aac -b:a 192k -ac 2 -movflags +faststart {o}''', shell=True))
+    assert all(p.wait() == 0 for p in ps)
+if __name__ == '__main__':
+    a = sys.argv[1:]
+    if a[:1] == ['frames']: frames([x for x in NEW if len(a) < 2 or x[0] == a[1]])
+    elif a[:1] == ['mux']: mux()
+    else: audio()
