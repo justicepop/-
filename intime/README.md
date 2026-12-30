@@ -5,6 +5,7 @@
 - `src/lib.js` 렌더러, 손목 숫자, 자막 / `src/look.js` 외곽선, 하늘, 배경 흐림, 시간 태그 / `src/cast.js` 등장인물 / `src/world.js` 넓은 배경(거리, 저택, 술집, 창고 등), `src/sets.js` 카페 / `src/synth.py` 효과음 도구
 - `ep1/` 1편: `timeline.json`(대사와 시간), `main.js`(장면), `audio.py`(소리), `cut.py`(목소리 원본을 문장별로 자르고 timeline.json 생성), `voice/src.mp3`(내레이션 원본)
 - `ep2/` 2편: 구성은 1편과 같음. 여러 편이 같이 쓰는 도구는 `src/stage.js`(연출, 자막, 빛), `src/props.js`(소품), `src/score.py`(음악, 효과음)에 있음. 아래 명령의 `ep1`을 `ep2`로 바꿔 쓰면 됨
+- `ep3/` 3편: 구성은 2편과 같음. `cut.py`의 `CUT` 표가 목소리 원본의 문장별 구간. 일부 장면만 다시 뽑을 때는 `video ... 장면,장면`을 붙임
 
 ```
 export NODE_PATH=$(npm root -g)
