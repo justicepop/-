@@ -6,17 +6,17 @@ import json, os, shutil, subprocess, sys, wave, numpy as np
 D = os.path.dirname(os.path.abspath(__file__)); I = D + '/..'; B = D + '/build'; SR = 48000; FPS = 30; os.makedirs(B + '/p1', exist_ok=True); os.makedirs(B + '/p2', exist_ok=True)
 rd = lambda p: open(p, encoding='utf8').read(); J1, J2 = [json.load(open(f'{I}/ep{e}/timeline.json')) for e in (1, 2)]
 # (원본 편, 첫 프레임, 끝 프레임): 말 사이의 빈 곳만 덜어냄
-SEG = [(1, 1068, 1092), (1, 1121, 1443), (2, 0, 754), (2, 773, 1112), (2, 1131, 1320), (2, 1350, 1521), (2, 1551, 1672)]
+SEG = [(1, 1068, 1082), (1, 1111, 1443), (2, 0, 754), (2, 773, 1112), (2, 1131, 1320), (2, 1350, 1521), (2, 1551, 1672)]
 START = np.cumsum([0] + [b - a for _, a, b in SEG]); E0 = START[-1] / FPS
 def out(ep, t): # 원본 시각 → 새 영상 시각
     for (e, a, b), s in zip(SEG, START):
-        if e == ep and a - 30 * (s == 24) * .7 <= t * FPS < b: return (s + t * FPS - a) / FPS
+        if e == ep and a - 30 * (s == 14) * .7 <= t * FPS < b: return (s + t * FPS - a) / FPS
     raise ValueError((ep, t))
 # ---- 새 대사 자르기 ----
 def cut(id, a, b, tp):
     subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-ss', str(a - .04), '-t', str(b - a + .13), '-i', D + '/voice/src.mp3', '-af', f'afade=t=in:d=0.02,afade=t=out:st={b - a + .09}:d=0.04,atempo={tp}', '-ac', '1', '-ar', str(SR), '-c:a', 'pcm_s16le', f'{D}/voice/{id}.wav'], check=True)
 cut('a1', .06, 1.57, 1.05); cut('a2', 2.08, 3.83, 1.05)
-ENDS = {'a': dict(lines=[['*백 년* 가진 나한테', 2.3], ['엄마는 올 수 있을까', 4.0]], next=5.95, end=7.45, vox=[(2, 'a1', 2.3), (2, 'a2', 4.0)]),
+ENDS = {'a': dict(lines=[['백 년 가진 나한테', 2.3], ['엄마는 *올 수 있을까*', 4.0]], next=5.95, end=7.45, vox=[(2, 'a1', 2.3), (2, 'a2', 4.0)]),
         'c': dict(lead=['그 순간 난 몰랐음', .06, 1.83], lines=[['백 년을 갖고도', 2.3], ['*1초*가 모자라게 될 줄은', 3.75]], flip=3.75, next=5.65, end=7.2, vox=[(1, 'k1', .06), (1, 'k2', 2.3), (1, 'k3', 3.75)])}
 json.dump(ENDS, open(D + '/ends.json', 'w'), ensure_ascii=False, indent=1)
 # ---- 화면 코드 ----
@@ -24,11 +24,21 @@ def sub(s, a, b, n=None): c = s.count(a); assert c and (n is None or c == n), (a
 # 합치면서 고친 장면: (원래 코드, 새 코드). 원래 1, 2편 파일은 그대로 둠
 P1 = [("p.bat = c; return cast(mg, p); });", "p.bat = c; cast(mg, p); [-.36, .36].forEach(x => { const e = new THREE.Mesh(new THREE.BoxGeometry(.36, .15, .06), new THREE.MeshBasicMaterial({ color: '#ff4030' })); e.position.set(x, .8, .8); e.rotation.z = x > 0 ? .3 : -.3; e.userData.eye = 1; front(e); p.head.add(e); }); return p; });"),   # 창밖 일당의 붉은 눈
   ("const shM = shMs[i]; if (!m.isMesh", "const shM = shMs[i]; if (m.userData.eye) { m.visible = !!on; return; } if (!m.isMesh"), ("['#0b1228', '#050812', '#101a36']", "['#04060f', '#020308', '#060914']"),
-  ("plate('116년', '???', 'red', 540, 470, k(t, L.h1", "plate('116년', '부자', 'red', 540, 470, k(t, L.h1"), ("v + lerp(12.5, 15, k(u, 1.55, 3)), 1.7, 6.8", "v + lerp(12.5, 15, k(u, 1.55, 3)), lerp(3.0, 2.0, k(u, 1.55, 2.3)), 6.8")]
-P2 = [("pop('-2시간', 540, 560, a, '#ff5b4d', 190)", "pop('2시간 필요', 540, 560, a, '#ff5b4d', 168)"), ("pay.position.set(.6, 3.95, 2.0)", "pay.position.set(.6, 4.22, 2.0)"), ("put2(clerk, .1, .95, -1.6, 0)", "put2(clerk, .1, 1.2, -1.6, 0)"), ("5.0 - .3 * S(k(t, T.pay", "4.88 - .22 * S(k(t, T.pay"),
+  ("plate('116년', '???', 'red', 540, 470, k(t, L.h1", "plate('116년', '부자', 'red', 540, 470, k(t, L.h1"), ("v + lerp(12.5, 15, k(u, 1.55, 3)), 1.7, 6.8", "v + lerp(12.5, 15, k(u, 1.55, 3)), lerp(3.0, 2.0, k(u, 1.55, 2.3)), 6.8"),
+  ("put2(p, lerp(-18, -9.95 + i * 2.25, io(k(u, i * .14, 1.0 + i * .14)))", "put2(p, lerp(-18, [-10.0, -7.1, -5.4][i], io(k(u, i * .1 - .1, .8 + i * .1)))"),   # 창살에 눈이 가리지 않게
+  ("view(lerp(-3.8, -6.2, io(k(u, 0, 1.5))), 6.4,", "view(lerp(-3.8, -6.2, io(k(u, 0, 1.5))), 7.3,"),
+  ("view(lerp(1.6, .1, z), lerp(3.6, 4.8, z), lerp(5.2, 4.2, z), -.35, lerp(5.8, 5.2, z), -9, 40);", "const zz = k(t, 35.58, 36.08) ** 1.5; view(lerp(.6, .1, zz), lerp(4.4, 5.2, zz), lerp(4.2, -1.6, zz), lerp(-.2, .1, zz), 5.4, -9, 40);"), ("mL2.show('116년', 1.7);", "cm.armR.rotation.set(0, 0, -.06); ml.visible = false;"), ("{ s: 1.2 }); });\n  },\n  // 8.", "{ s: 1.2 }); if (c2) { const a = k(t, 35.58, 36.08); g2.save(); g2.globalCompositeOperation = 'multiply'; g2.fillStyle = `rgba(255,70,60,${.55 * a})`; g2.fillRect(0, 0, W, H); g2.restore(); } });\n  },\n  // 8."),   # 첫 화면: 얼굴로 훅 다가감
+  ]
+P2 = [("Math.floor(t - L.h2.at + 1e-6)));", "Math.floor(t - L.h2.at + 1e-6)) + (t > 51.6 ? 1 : 0));"),   # 덜어낸 1초만큼 시계도 이어지게
+  ("const bag = new THREE.Group();", "const rdB = reader(1.05); { const p = box(.2, 6, .2, '#8d939c', .03); p.position.set(0, -3, 0); rdB.add(p); } front(rdB); mog.add(rdB); const bag = new THREE.Group();"), ("mU, bread0, bq,", "mU, rdB, bread0, bq,"),
+  ("put2(cm, lerp(-1.75, -1.9, u / 2), 0, 1.0 + u * 1.5, -.1);", "put2(cm, -1.75 - 2.1 * Math.max(0, u - .25), 0, 1.0 + u * .5, lerp(-.1, -1.05, io(k(u, .1, .5))));"),   # 정말로 떠남
+  ("aL: lerp(-.5, -2.35, ln), zL: lerp(.02, .12, ln), aR: -1.05, zR: .3, hy: .3 + .35 * ln, hz: -.12 * ln, hx: .05 }", "aL: lerp(-.5, -2.0, ln), zL: lerp(.02, -.3, ln), aR: -.62, zR: .1, hy: .3 + .45 * ln, hz: -.2 * ln, hx: .05 }"), ("bread0.visible = true; ml.visible = true; seat(cm, -1.98, -1.5, .15 + .2 * ln", "bread0.visible = true; bread0.scale.setScalar(.72); ml.visible = true; seat(cm, -1.98 + .35 * ln, -1.5, .15 + .2 * ln"),
+  ("busAt(lerp(46, 8.4, b))", "busAt(lerp(46, 13.5, b))"), ("put2(mo, 9.0, .32, 1.6, -PI / 2 - .55)", "put2(mo, 8.4, .32, 4.6, -PI / 2 - .9)"), ("lerp(8.6, 8.55, u / 2.3), 5.5, 4, 46)", "lerp(10.0, 10.3, u / 2.3), 5.6, 4, 46)"),
+  ("mo.face(a < .12 ? 'smile'", "rdB.visible = true; rdB.scale.setScalar(.52); rdB.position.set(5.8, 4.36, 4.02); rdB.rotation.set(0, -PI / 2, 0); rdB.set(a > 0 ? '거절' : '2시간', a > 0 ? '#ff4b3d' : '#6ae08a'); rdB.led.material.color.set(a > 0 ? '#ff4b3d' : '#5fe08a'); mo.face(a < .12 ? 'smile'"),
+  ("pop('-2시간', 540, 560, a, '#ff5b4d', 190)", "pop('2시간 필요', 540, 560, a, '#ff5b4d', 168)"), ("pay.position.set(.6, 3.95, 2.0)", "pay.position.set(.6, 4.22, 2.0)"), ("put2(clerk, .1, .95, -1.6, 0)", "put2(clerk, .1, 1.2, -1.6, 0)"), ("5.0 - .3 * S(k(t, T.pay", "4.88 - .22 * S(k(t, T.pay"),
   ("[['#c9d6ff', 90, [-3, 8, 13]], ['#ffd36a', 14, [2.4, 4.4, 1.6]]]", "[['#b4c6ff', 60, [-3, 8, 13]], ['#c9d6ff', 34, [1.6, 7, 6]]]"),
-  ("[['#ffc9a8', 60, [-3, 7, 9]]] }, .92); fx.bloom = .4;\n    return hud", "[['#ffc9a8', 60, [-3, 7, 9]]] }, .92); fx.bloom = .4; if (lk > .3) mW.show(left(t), .4 + .75 * lk, .75, false, '#ff6a4a');\n    return hud")]
-REDO = [(249, 311), (773, 809), (1260, 1320), (1641, 1672)]   # 2편에서 다시 뽑은 프레임
+  ("[['#ffc9a8', 60, [-3, 7, 9]]] }, .92); fx.bloom = .4;\n    return hud", "[['#ffc9a8', 60, [-3, 7, 9]]] }, .92); fx.bloom = .4; if (lk > .3) { mW.show(left(t), .35 + .6 * lk, .75, false, '#ff6a4a'); mW.rotateZ(-.45 * lk); }\n    return hud")]
+REDO = [(249, 382), (773, 809), (1131, 1200), (1260, 1320), (1551, 1672)]   # 2편에서 다시 뽑은 프레임
 s = sub(sub(rd(I + '/ep1/main.js'), '/intime/ep1/timeline.json', '/intime/ep2v2/build/p1/timeline.json', 1), 'badge(1)', 'badge(2)')
 for a, b in P1: s = sub(s, a, b, 1)
 open(B + '/p1/main.js', 'w').write(s)
@@ -60,11 +70,11 @@ def audio():
                 y = piece(src, a / FPS, b / FPS, f); k = int(s / FPS * SR) - int(f * SR); y, k = (y[-k:], 0) if k < 0 else (y, k); q = min(len(y), N - k); bus[k:k + q] += y[:q]
         j = int(START[2] / FPS * SR); n = int(.7 * SR); m[j - n:j] *= np.linspace(1, .12, n); x[j - n:j] *= np.linspace(1, .3, n)    # 밤에서 아침으로
         put(x, stamp(), .02, .6); put(x, bell(523.3, 1.8), .02, .16); put(m, pad([98, 116.5, 146.8], 1.6, .05), 0, .5)
-        c = int(E0 * SR); [b0.__setitem__(slice(c, None), 0) for b0 in (m, x)]
+        c = int(E0 * SR); [b0.__setitem__(slice(c, None), 0) for b0 in (m, x)]; n = int(.17 * SR); r = int(.02 * SR); x[c - n:c] = 0; x[c - n - r:c - n] *= np.linspace(1, 0, r)
         t = tt(1.95); put(m, pad([55, 58.3, 82.4], 1.95, .02) * np.linspace(.7, 1.3, len(t)), E0, .55)
         for q, g in ((0, .95), (.85, 1.0), (1.7, 1.15)): put(x, stamp(), E0 + q, g); put(x, thud(), E0 + q, g)
         put(x, whoosh(.5), E0 - .45, .5); put(x, heart(), E0 + .42, .7); put(x, heart(), E0 + 1.27, .8); c = int((E0 + 1.95) * SR); m[c:] = 0; x[c:] = 0          # 뚝 끊김
-        d = E['end'] - 2.2; put(m, pad([65.4, 77.8, 98, 130.8], d, .5), E0 + 2.2, .62); [put(x, h['clock'](i % 2 == 0), E0 + 2.3 + i, .55) for i in range(int(d))]
+        d = E['end'] - 2.2; put(m, pad([65.4, 77.8, 98, 130.8], d, .5), E0 + 2.2, .62); [put(x, h['clock'](i % 2 == 0), E0 + 2.867 + i, .55) for i in range(int(d - .6))]
         if E.get('flip'): put(x, stamp(), E0 + E['flip'], .75); put(x, h['beep'](988, .5) * np.exp(-tt(.5) * 5), E0 + E['flip'], .1); [put(x, heart(), E0 + E['flip'] + .55 + i * .8, .6) for i in range(2)]
         q = E0 + E['next']; put(x, whoosh(.35), q - .33, .4); put(x, stamp(), q + .02, .8); [put(x, bell(f, 1.5), q + .02 + i * .05, .14) for i, f in enumerate([392, 523.3, 622.3])]
         n = int(.35 * SR); c = int(end * SR); [b0.__setitem__(slice(c - n, c), b0[c - n:c] * np.linspace(1, 0, n)) or b0.__setitem__(slice(c, None), 0) for b0 in (m, x)]
