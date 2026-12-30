@@ -20,10 +20,12 @@ n0, n1 = int(FREEZE * SR), int((FREEZE + .1) * SR); B.music[n0:n1] *= np.linspac
 mus(pad([55, 82.4, 110], 4.2, 1.0), s0('i1') + .2, .6); mus(pad([110, 164.8, 220, 246.9], 4.0, .8), s0('i2') - .1, .55); mus(riser(3.6, 82.4, 164.8), s0('i2'), .3); [mus(tom(), t, .4 + .06 * i) for i, t in enumerate(np.arange(s0('i2') + .05, BLACK, .5))]
 def level(t0, t1, g): # 구간 음량. 앞뒤 0.2초는 부드럽게
     e = np.ones(B.N); a, b, r = int(t0 * SR), int(t1 * SR), int(.2 * SR); e[a:b] = g; e[a - r:a] = np.linspace(1, g, r); e[b:b + r] = np.linspace(g, 1, r); B.music *= e; B.sfx *= e
+_heart = heart
+def heart(): x = _heart(); return x + .22 * hp(lp(np.tanh(5 * x), 1100), 350) # 휴대폰 스피커에서도 들리게 중역을 섞음
 # ---- 효과음 ----
 fxp(stamp(), 0, .6); steps(.05, s0('b1'), 5.4, .62); breath(.1, s0('b1'), 1.35, .42); [fxp(clock(i % 2 == 0), i, .7) for i in range(1, 5)]; fxp(whoosh(.25), s0('a2') - .15, .4); fxp(thud(), 3.9, .55); fxp(air(5, 200, 900), 0, .22)
 [fxp(thud(), t, .75) for t in (5.03, 5.2, 5.38)]; t = tt(.4); fxp(hp(lp(2 * ((np.cumsum(180 + 60 * t) / SR) % 1) - 1, 1500), 260) * np.sin(np.pi * t / .4) ** 2, OPEN, .22); breath(5.7, SLAM - .1, 1.2, .26); fxp(stamp(), SLAM, 1.05); fxp(thud(), SLAM, 1.0); fxp(air(.4, 90, 700), SLAM + .02, .5)
-fxp(engine(1.5, 60, 96) * np.concatenate([np.linspace(.15, 1, int(.85 * SR)), np.linspace(1, .05, int(1.5 * SR) - int(.85 * SR))]), s0('b2') + .02, 1.0); fxp(horn(392, .5), PASS - .32, .24); fxp(air(.55, 300, 5000), PASS - .15, 1.1); fxp(horn(349, .35), PASS + .22, .1)
+fxp(engine(1.5, 60, 96) * np.concatenate([np.linspace(.15, 1, int(.85 * SR)), np.linspace(1, .05, int(1.5 * SR) - int(.85 * SR))]), s0('b2') + .02, .66); fxp(horn(392, .5), PASS - .32, .24); fxp(air(.55, 300, 5000), PASS - .15, .7); fxp(horn(349, .35), PASS + .22, .1)
 [fxp(beep(3100, .05), 9.62 + i * .13, .1) for i in range(4)]; breath(9.5, 11.6, 1.0, .26); steps(11.1, s0('c1'), 5, .28, .3); fxp(whoosh(.2), s0('b3') - .1, .3)
 fxp(air(2.9, 150, 700), s0('c1'), .2); [fxp(tick(3900, .03), t + j * .06, .05) for t in (12.5, 13.3, 14.1) for j in range(3)]
 fxp(engine(.95, 78, 40), s0('c2') - .3, .8); fxp(air(.7, 1500, 7000), DOORS - .15, .6); fxp(thud(), DOORS + .14, .35); steps(DOORS + .3, 17.2, 3.4, .42); fxp(engine(3.0, 40, 40), 15.5, .1)
@@ -35,7 +37,7 @@ x = NINE + .25; q = .46
 while x < HOLD: fxp(heart(), x, .95); x += q; q = max(.27, q * .97)
 [fxp(whoosh(.16), s0(e) - .1, .4) for e in ('e2', 'e3', 'e4', 'e5', 'e6', 'e7')]; fxp(whoosh(.7), HOLD - .45, .6)
 [fxp(heart(), t, .9 + .06 * i) for i, t in enumerate((34.5, 35.4, 36.3, 37.25, 38.2, 39.1))]; fxp(air(5.2, 120, 800), HOLD, .32)                                      # 느려진 심장. 손끝에서 뚝
-level(20.4, 25.8, .55); level(26.05, HOLD, .72); fxp(tick(900, .06), ZERO, .7); fxp(clock(False), ZERO, .9)
+level(20.4, 25.8, .66); level(26.05, HOLD, .72); fxp(tick(900, .06), ZERO, .7); fxp(clock(False), ZERO, .9)
 [b.__setitem__(slice(int((ZERO + .18) * SR), int(s0('h1') * SR)), 0) for b in (B.music, B.sfx)]                                                                           # 완전한 무음
 [fxp(clock(i % 2 == 0), i, 1.5 if i < 54 else 1.0) for i in range(47, 57)]; fxp(air(8, 90, 400), s0('h1'), .1)
 fxp(air(.3, 300, 2500), RISE, .5); fxp(thud(), RISE + .1, .4); fxp(step(), RISE + .5, .9); fxp(whoosh(.3), s0('i2') - .2, .4); steps(s0('i2') + .1, BLACK, 2.1, .7); fxp(air(3.8, 150, 1400), s0('i2'), .34); fxp(bell(130.8, 3.2), s0('i2') + .1, .35); fxp(whoosh(.2), s0('i3') - .12, .35); fxp(whoosh(.45), BLACK - .46, .5)
