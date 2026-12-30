@@ -140,7 +140,7 @@ const SC = {
     return () => {
       if (!dim) { tint(near ? 1 : .35); flash(.6 * Math.exp(-Math.max(0, hit) * 22)); return; }
       const f = io(k(u, Z.dim, Z.dim + .3)); g2.fillStyle = `rgba(3,3,8,${lerp(1, lerp(.8, lerp(.4, .7, io(k(u, X.next - .1, X.next + .2))), seen), f)})`; g2.fillRect(0, 0, W, H); g2.save(); g2.globalAlpha = .8 * f; plate('1,000,000년', '실비아 아빠', 'gold', 540, 470, 1, { s: 1.05 }); g2.restore();
-      const up = 20 * io(k(u, X.next - .05, X.next + .18)); X.lines.forEach(([s, a], i) => { if (u >= a - .03) outlined(s, 818 + i * 142 - up, 100, k(u, a - .03, a + .12), '#fff', W / 2, .2); }); nextEp(k(u, X.next, X.next + .2)); vignette(.3);
+      const up = 20 * io(k(u, X.next - .05, X.next + .18)); X.lines.forEach(([s, a], i) => { if (u >= a - .03) outlined(s, 818 + i * 136 - up, 90, k(u, a - .03, a + .12), '#fff', W / 2, .2); }); nextEp(k(u, X.next, X.next + .2)); vignette(.3);
     };
   },
 };
