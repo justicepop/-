@@ -6,17 +6,16 @@ const ending = (t, u, v) => {
   ready(); const E = ENDS[v];
   if ((u >= Z.cut && u < Z.dim) || u >= E.end) { show('dark'); h.root.visible = false; fx.bloom = 0; view(0, 0, 10, 0, 0, 0); light({ ...LIGHT.NIGHT, bg: '#000', fog: null }); return () => { g2.fillStyle = '#000'; g2.fillRect(0, 0, W, H); }; }
   show('street', 'mom'); st.U.pub.visible = false; sky('dusk', 1.2); lampLevel(1); bag.visible = true; const dim = u >= Z.dim, near = u >= Z.near && !dim, face = u >= Z.face && !near && !dim, up = dim || face || near ? 0 : 1; put2(mo, 0, 0, 0, 0);
-  mo.pose({ hx: face || near ? .02 : .3 * up, aL: -1.12 * up, zL: -.36 * up, bob: .03 * S(u * 3) }); mo.face(face && u > Z.face + .42 && u < Z.face + .55 ? 'worryblink' : 'worry'); fx.dof = 7; light({ ...LIGHT.DUSK, dir: [-11, 8, 5], pt: [['#ffc9a8', 60, [-3, 7, 9]]] }, .92); fx.bloom = .4;
+  mo.pose({ hx: face || near ? .02 : .3 * up, aL: -1.3 * up, zL: .42 * up, bob: .03 * S(u * 3) }); mo.face((face && u > Z.face + .42 && u < Z.face + .55) || (dim && (u - Z.dim) % 1.7 > 1.55) ? 'worryblink' : 'worry'); fx.dof = 7; light({ ...LIGHT.DUSK, dir: [-11, 8, 5], pt: [['#ffc9a8', 60, [-3, 7, 9]]] }, .92); fx.bloom = .4;
   const left = `01:29:${String(51 - Math.floor(u)).padStart(2, '0')}`;
   if (dim) { const q = (u - Z.dim) / (E.end - Z.dim); view(0, 5.3, lerp(9.0, 8.1, q), 0, 5.25, 0, 40); }
   else if (near) view(0, 5.25, 4.3 - .25 * (u - Z.near) / .25, 0, 5.1, 0, 40);
   else if (face) view(0, 5.4, lerp(7.2, 6.9, (u - Z.face) / .85), 0, 5.4, 0, 40);
-  else { mo.root.updateMatrixWorld(true); const w = mo.armL.localToWorld(new THREE.Vector3(0, -1.45, 0)); view(w.x + .03, w.y + .3, w.z + lerp(5.0, 4.6, u / .85), w.x + .01, w.y + .3, w.z, 40); mW.show(left, 1.46, 1.3, false, '#ff6a4a'); }
+  else { mo.root.updateMatrixWorld(true); const w = mo.armL.localToWorld(new THREE.Vector3(0, -1.45, 0)); view(w.x + .02, w.y + .1, w.z + lerp(4.3, 3.95, u / .85), w.x - .02, w.y + .04, w.z, 40); mW.show(left, 1.24, 1.0, false, '#ff6a4a'); }
   const hit = Math.min(u >= Z.face ? 9 : u, u >= Z.face ? u - Z.face : 9, near ? u - Z.near : 9), last = E.flip && u >= E.flip;
   return () => {
-    if (!dim) { redden(near ? 1 : .35); flash(.6 * Math.exp(-Math.max(0, hit) * 22)); if (E.lead) { const [s, a, b] = E.lead; if (u >= a - .03 && u < Math.min(b + .05, Z.near)) outlined(s, face ? 1600 : 1440, 92, k(u, a - .03, a + .1), '#fff', W / 2, .2); } return; }
-    if (!last) plate(left, '', 'red', 540, 470, 1, { s: 1.18 });
-    const f = io(k(u, Z.dim, Z.dim + .3)); g2.fillStyle = `rgba(3,3,8,${lerp(1, .8, f)})`; g2.fillRect(0, 0, W, H);
+    if (!dim) { redden(near ? 1 : .35); flash(.6 * Math.exp(-Math.max(0, hit) * 22)); if (E.lead) { const [s, a, b] = E.lead; if (u >= a - .03 && u < Math.min(b + .05, Z.near)) outlined(s, 1510, 92, k(u, a - .03, a + .1), '#fff', W / 2, .2); } return; }
+    const f = io(k(u, Z.dim, Z.dim + .3)); g2.fillStyle = `rgba(3,3,8,${lerp(1, .8, f)})`; g2.fillRect(0, 0, W, H); if (!last) { g2.save(); g2.globalAlpha = .5 * f; plate(left, '', 'red', 540, 470, 1, { s: 1.18 }); g2.restore(); }
     if (last) { const a = u - E.flip; plate('00:00:01', '', 'red', 540, 470, k(a, 0, .14), { s: 1.3 + .12 * Math.exp(-(a % 1) * 7), sh: .6 * Math.exp(-a * 5) }); }
     const up2 = 44 * io(k(u, E.next - .05, E.next + .18)); E.lines.forEach(([s, a], i) => { if (u >= a - .03) outlined(s, 818 + i * 142 - up2, 106, k(u, a - .03, a + .12), '#fff', W / 2, .2); }); nextEp(k(u, E.next, E.next + .2)); vignette(.3);
   };

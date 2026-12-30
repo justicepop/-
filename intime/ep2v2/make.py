@@ -21,11 +21,23 @@ ENDS = {'a': dict(lines=[['*백 년* 가진 나한테', 2.3], ['엄마는 올 �
 json.dump(ENDS, open(D + '/ends.json', 'w'), ensure_ascii=False, indent=1)
 # ---- 화면 코드 ----
 def sub(s, a, b, n=None): c = s.count(a); assert c and (n is None or c == n), (a, c); return s.replace(a, b)
-s = sub(sub(rd(I + '/ep1/main.js'), '/intime/ep1/timeline.json', '/intime/ep2v2/build/p1/timeline.json', 1), 'badge(1)', 'badge(2)'); open(B + '/p1/main.js', 'w').write(s)
+# 합치면서 고친 장면: (원래 코드, 새 코드). 원래 1, 2편 파일은 그대로 둠
+P1 = [("p.bat = c; return cast(mg, p); });", "p.bat = c; cast(mg, p); [-.36, .36].forEach(x => { const e = new THREE.Mesh(new THREE.BoxGeometry(.36, .15, .06), new THREE.MeshBasicMaterial({ color: '#ff4030' })); e.position.set(x, .8, .8); e.rotation.z = x > 0 ? .3 : -.3; e.userData.eye = 1; front(e); p.head.add(e); }); return p; });"),   # 창밖 일당의 붉은 눈
+  ("const shM = shMs[i]; if (!m.isMesh", "const shM = shMs[i]; if (m.userData.eye) { m.visible = !!on; return; } if (!m.isMesh"), ("['#0b1228', '#050812', '#101a36']", "['#04060f', '#020308', '#060914']"),
+  ("plate('116년', '???', 'red', 540, 470, k(t, L.h1", "plate('116년', '부자', 'red', 540, 470, k(t, L.h1"), ("v + lerp(12.5, 15, k(u, 1.55, 3)), 1.7, 6.8", "v + lerp(12.5, 15, k(u, 1.55, 3)), lerp(3.0, 2.0, k(u, 1.55, 2.3)), 6.8")]
+P2 = [("pop('-2시간', 540, 560, a, '#ff5b4d', 190)", "pop('2시간 필요', 540, 560, a, '#ff5b4d', 168)"), ("pay.position.set(.6, 3.95, 2.0)", "pay.position.set(.6, 4.22, 2.0)"), ("put2(clerk, .1, .95, -1.6, 0)", "put2(clerk, .1, 1.2, -1.6, 0)"), ("5.0 - .3 * S(k(t, T.pay", "4.72 - .22 * S(k(t, T.pay"),
+  ("[['#c9d6ff', 90, [-3, 8, 13]], ['#ffd36a', 14, [2.4, 4.4, 1.6]]]", "[['#b4c6ff', 60, [-3, 8, 13]], ['#c9d6ff', 34, [1.6, 7, 6]]]"),
+  ("[['#ffc9a8', 60, [-3, 7, 9]]] }, .92); fx.bloom = .4;\n    return hud", "[['#ffc9a8', 60, [-3, 7, 9]]] }, .92); fx.bloom = .4; if (lk > .3) mW.show(left(t), .4 + .75 * lk, .75, false, '#ff6a4a');\n    return hud")]
+REDO = [(249, 311), (773, 809), (1260, 1320), (1641, 1672)]   # 2편에서 다시 뽑은 프레임
+s = sub(sub(rd(I + '/ep1/main.js'), '/intime/ep1/timeline.json', '/intime/ep2v2/build/p1/timeline.json', 1), 'badge(1)', 'badge(2)')
+for a, b in P1: s = sub(s, a, b, 1)
+open(B + '/p1/main.js', 'w').write(s)
 T1 = json.loads(json.dumps(J1)); g2 = next(l for l in T1['lines'] if l['id'] == 'g2'); g2['caps'] = [['', a, b] for _, a, b in g2['caps']] + [['여기서 *백 년*은', 35.75, 36.5]]; json.dump(T1, open(B + '/p1/timeline.json', 'w'), ensure_ascii=False)
-s = sub(sub(rd(I + '/ep2/main.js'), '/intime/ep2/timeline.json', '/intime/ep2v2/build/p2/timeline.json', 1), 'hms, forearm,', 'hms, forearm, wristLED,', 1); s = sub(s, '\nconst SC = {\n', '\n' + rd(D + '/ending_head.js') + 'const SC = {\n' + rd(D + '/ending.js'), 1); open(B + '/p2/main.js', 'w').write(s)
+s = sub(sub(rd(I + '/ep2/main.js'), '/intime/ep2/timeline.json', '/intime/ep2v2/build/p2/timeline.json', 1), 'hms, forearm,', 'hms, forearm, wristLED,', 1); s = sub(s, '\nconst SC = {\n', '\n' + rd(D + '/ending_head.js') + 'const SC = {\n' + rd(D + '/ending.js'), 1)
+for a, b in P2: s = sub(s, a, b, 1)
+open(B + '/p2/main.js', 'w').write(s)
 T2 = json.loads(json.dumps(J2)); T2['scenes'].update(xa=[100, 108], xc=[110, 118]); json.dump(T2, open(B + '/p2/timeline.json', 'w'), ensure_ascii=False)
-NEW = [('p1', f / FPS) for e, a, b in SEG if e == 1 for f in range(a, b)] + [('p2', b0 + i / FPS) for v, b0 in (('a', 100), ('c', 110)) for i in range(round(ENDS[v]['end'] * FPS) + 4)]
+NEW = [('p1', f / FPS) for e, a, b in SEG if e == 1 for f in range(a, b)] + [('p2', f / FPS) for a, b in REDO for f in range(a, b)] + [('p2', b0 + i / FPS) for v, b0 in (('a', 100), ('c', 110)) for i in range(round(ENDS[v]['end'] * FPS) + 4)]
 name = lambda p, t: f'{B}/{p}/f/{t:.2f}'.replace('/f/', '/f/') + '.jpg'
 def frames(todo):
     env = dict(os.environ, NODE_PATH=subprocess.check_output(['npm', 'root', '-g'], text=True).strip()); n = 4; ps = []
@@ -34,8 +46,8 @@ def frames(todo):
     assert all(p.wait() == 0 for p in ps)
 # ---- 소리 ----
 def stems():
-    sys.path.insert(0, I + '/src'); src = rd(I + '/ep1/audio.py').split('# ---- 목소리 ----')[0]; g = {'__file__': os.path.abspath(I + '/ep1/audio.py'), '__name__': 'x'}; exec(src, g)
-    s2 = rd(I + '/ep2/audio.py').rsplit('cutoff(BLACK)', 1)[0]; h = {'__file__': os.path.abspath(I + '/ep2/audio.py'), '__name__': 'x'}; exec(s2, h); return {1: (g['music'], g['sfx']), 2: (h['B'].music, h['B'].sfx)}, h
+    sys.path.insert(0, I + '/src'); src = rd(I + '/ep1/audio.py').split('# ---- 목소리 ----')[0]; src = sub(src, "s0('i') + .02, 150, 2, 1.0)", "s0('i') + .3, 150, 2, 1.0, .29)", 1); g = {'__file__': os.path.abspath(I + '/ep1/audio.py'), '__name__': 'x'}; exec(src, g)
+    s2 = rd(I + '/ep2/audio.py').rsplit('cutoff(BLACK)', 1)[0]; s2 = sub(s2, 'HALF + i, .95 if i < 7 else 1.15)', 'HALF + i, .68)', 1); h = {'__file__': os.path.abspath(I + '/ep2/audio.py'), '__name__': 'x'}; exec(s2, h); return {1: (g['music'], g['sfx']), 2: (h['B'].music, h['B'].sfx)}, h
 def piece(x, a, b, f): # 앞뒤로 f초씩 겹치게 잘라 부드럽게 이음
     i, j, n = int(a * SR), int(b * SR), int(f * SR); y = np.zeros(j - i + 2 * n); lo, hi = max(0, i - n), min(len(x), j + n); y[lo - i + n:hi - i + n] = x[lo:hi]; r = np.sin(np.linspace(0, np.pi / 2, 2 * n)); y[:2 * n] *= r; y[-2 * n:] *= r[::-1]; return y
 def wav(p): w = wave.open(p); x = np.frombuffer(w.readframes(w.getnframes()), '<i2') / 32768; return x * .16 / np.sqrt(np.mean(x[np.abs(x) > .01] ** 2))
@@ -77,7 +89,7 @@ def mux():
     ps = []
     for v, E in ENDS.items():
         F = []; b0 = dict(a=100, c=110)[v]
-        for e, a, b in SEG: F += [f'{B}/p1/f/{f / FPS:.2f}.jpg' if e == 1 else f'{I}/ep2/frames/{f:05d}.jpg' for f in range(a, b)]
+        for e, a, b in SEG: F += [f'{B}/p1/f/{f / FPS:.2f}.jpg' if e == 1 else f'{B}/p2/f/{f / FPS:.2f}.jpg' if any(x <= f < y for x, y in REDO) else f'{I}/ep2/frames/{f:05d}.jpg' for f in range(a, b)]
         F += [f'{B}/p2/f/{b0 + i / FPS:.2f}.jpg' for i in range(round(E['end'] * FPS))]; d = f'{B}/seq_{v}'; shutil.rmtree(d, ignore_errors=True); os.makedirs(d); j = START[2]
         for i, p in enumerate(F):
             assert os.path.exists(p), p; q = f'{d}/{i:05d}.jpg'; g = min(1, (j - i) / 7) if j - 7 < i < j else min(1, (i - j + 1) / 6) if j <= i < j + 5 else 1   # 밤 → 아침: 짧게 어두워졌다 밝아짐
