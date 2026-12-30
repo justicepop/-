@@ -1,8 +1,9 @@
 # 목소리 원본을 구절별로 자르고 timeline.json 생성: python3 cut.py
 import json, os, subprocess
 D = os.path.dirname(os.path.abspath(__file__)); SR = 48000; TP = 1.05
+# a3 '들킴'은 원본에서 '들쿰'처럼 들려 다시 녹음한 retake.mp3 를 씀
 # id: (원본 시작, 끝, 영상에서 시작, [(자막, 자막이 끝나는 원본 시각)])
-L = dict(a1=(.04, .83, .35, [('이 동네는', 99)]), a2=(1.09, 1.56, 1.5, [('*뛰면*', 99)]), a3=(1.87, 2.65, 3.45, [('바로 *들킴*', 99)]),
+L = dict(a1=(.04, .83, .35, [('이 동네는', 99)]), a2=(1.09, 1.56, 1.5, [('*뛰면*', 99)]), a3=(6.38, 7.24, 3.45, [('바로 *들킴*', 99)]),
  b1=(3.06, 4.13, 4.95, [('찾아가는 데만', 99)]), b2=(4.57, 5.68, 7.35, [('*1년* 넘게 씀', 99)]),
  c1=(6.16, 7.30, 9.15, [('여기 사람들은', 99)]), c2=(7.54, 8.51, 11.25, [('하루를 *안 셈*', 99)]), c3=(9.06, 10.14, 12.95, [('*끝이 없으니까*', 99)]),
  d1=(10.59, 12.37, 14.95, [('*시간 은행 주인*을 만남', 99)]), d2=(12.86, 14.36, 17.35, [('가진 걸 *다* 걸었음', 99)]), d3=(14.86, 15.73, 19.75, [('*몇 초* 남기고', 99)]), d4=(16.16, 16.66, 23.35, [('*이김*', 99)]),
@@ -15,7 +16,7 @@ C = dict(a0=[0, 1.15], a1=[1.15, 2.6], a2=[2.6, 3.35], a3=[3.35, 4.7], b1=[4.7, 
  g1=[51.0, 53.0], g2=[53.0, 54.9], g3=[54.9, 56.3], g4=[56.3, 58.2], x=[58.2, 66.0])
 out = []
 for id, (a, b, at, caps) in L.items():
-    dur = b - a + .13; subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-ss', f'{a - .04:.3f}', '-t', f'{dur:.3f}', '-i', D + '/voice/src.mp3', '-af', f'afade=t=in:d=0.02,afade=t=out:st={dur - .04:.3f}:d=0.04,atempo={TP}', '-ac', '1', '-ar', str(SR), '-c:a', 'pcm_s16le', f'{D}/voice/{id}.wav'], check=True)
+    dur = b - a + .13; subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-ss', f'{a - .04:.3f}', '-t', f'{dur:.3f}', '-i', D + ('/voice/retake.mp3' if id == 'a3' else '/voice/src.mp3'), '-af', f'afade=t=in:d=0.02,afade=t=out:st={dur - .04:.3f}:d=0.04,atempo={TP}', '-ac', '1', '-ar', str(SR), '-c:a', 'pcm_s16le', f'{D}/voice/{id}.wav'], check=True)
     cs, t0 = [], at; f = lambda s: round(at + (min(s, b) - a + .04) / TP, 2)
     for txt, e in caps: cs.append([txt, round(t0, 2), f(e)]); t0 = f(e)
     out.append(dict(id=id, at=at, dur=round(f(b) - at, 2), caps=cs))
