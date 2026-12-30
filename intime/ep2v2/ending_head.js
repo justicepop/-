@@ -1,7 +1,7 @@
 const mW = wristLED(mo, 'armL', 1.5), Z = { face: .85, near: 1.7, cut: 1.95, dim: 2.2 }, ENDS = (await (await fetch('/intime/ep2v2/ends.json')).json());
 const redden = a => { g2.save(); g2.globalCompositeOperation = 'multiply'; const r = g2.createRadialGradient(540, 860, 200, 540, 900, 1250); r.addColorStop(0, `rgba(255,${255 - 60 * a | 0},${255 - 70 * a | 0},1)`); r.addColorStop(1, `rgba(${150 - 20 * a | 0},${70 - 66 * a | 0},${70 - 66 * a | 0},1)`); g2.fillStyle = r; g2.fillRect(0, 0, W, H); g2.restore(); };
 const nextEp = u => { if (u <= 0) return; g2.save(); g2.globalAlpha = clamp(u * 2 - .4); g2.font = '700 40px P'; g2.textAlign = 'center'; g2.textBaseline = 'middle'; g2.lineJoin = 'round'; g2.lineWidth = 8; g2.strokeStyle = '#0a0a0f'; g2.strokeText('주인장 인생 영화 · 인타임', W / 2, 1112); g2.fillStyle = '#fff'; g2.fillText('주인장 인생 영화 · 인타임', W / 2, 1112); g2.restore();
-  g2.save(); const s = lerp(1.35, 1, io(clamp(u))); g2.globalAlpha = clamp(u * 1.6); g2.translate(W / 2, 1224); g2.scale(s, s); g2.font = '900 128px P'; g2.textAlign = 'center'; g2.textBaseline = 'middle'; g2.shadowColor = '#ffc21a'; g2.shadowBlur = 38; g2.fillStyle = YEL; g2.fillText('다음 편에서 계속', 0, 0); g2.shadowBlur = 14; g2.fillText('다음 편에서 계속', 0, 0); g2.restore(); };
+  g2.save(); const s = lerp(1.12, 1, io(clamp(u))); g2.globalAlpha = clamp(u * 1.6); g2.translate(W / 2, 1224); g2.scale(s, s); g2.font = '900 128px P'; g2.textAlign = 'center'; g2.textBaseline = 'middle'; g2.shadowColor = '#ffc21a'; g2.shadowBlur = 38; g2.fillStyle = YEL; g2.fillText('다음 편에서 계속', 0, 0); g2.shadowBlur = 14; g2.fillText('다음 편에서 계속', 0, 0); g2.restore(); };
 const ending = (t, u, v) => {
   ready(); const E = ENDS[v];
   if ((u >= Z.cut && u < Z.dim) || u >= E.end) { show('dark'); h.root.visible = false; fx.bloom = 0; view(0, 0, 10, 0, 0, 0); light({ ...LIGHT.NIGHT, bg: '#000', fog: null }); return () => { g2.fillStyle = '#000'; g2.fillRect(0, 0, W, H); }; }
@@ -14,7 +14,7 @@ const ending = (t, u, v) => {
   else { mo.root.updateMatrixWorld(true); const w = mo.armL.localToWorld(new THREE.Vector3(0, -1.45, 0)); view(w.x + .03, w.y + .3, w.z + lerp(5.0, 4.6, u / .85), w.x + .01, w.y + .3, w.z, 40); mW.show(left, 1.46, 1.3, false, '#ff6a4a'); }
   const hit = Math.min(u >= Z.face ? 9 : u, u >= Z.face ? u - Z.face : 9, near ? u - Z.near : 9), last = E.flip && u >= E.flip;
   return () => {
-    if (!dim) { redden(near ? 1 : .35); flash(.6 * Math.exp(-Math.max(0, hit) * 22)); if (E.lead) { const [s, a, b] = E.lead; if (u >= a - .03 && u < Math.min(b + .05, Z.cut)) outlined(s, 1440, 92, k(u, a - .03, a + .1), '#fff', W / 2, .2); } return; }
+    if (!dim) { redden(near ? 1 : .35); flash(.6 * Math.exp(-Math.max(0, hit) * 22)); if (E.lead) { const [s, a, b] = E.lead; if (u >= a - .03 && u < Math.min(b + .05, Z.near)) outlined(s, face ? 1600 : 1440, 92, k(u, a - .03, a + .1), '#fff', W / 2, .2); } return; }
     if (!last) plate(left, '', 'red', 540, 470, 1, { s: 1.18 });
     const f = io(k(u, Z.dim, Z.dim + .3)); g2.fillStyle = `rgba(3,3,8,${lerp(1, .8, f)})`; g2.fillRect(0, 0, W, H);
     if (last) { const a = u - E.flip; plate('00:00:01', '', 'red', 540, 470, k(a, 0, .14), { s: 1.3 + .12 * Math.exp(-(a % 1) * 7), sh: .6 * Math.exp(-a * 5) }); }

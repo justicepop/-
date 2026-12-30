@@ -1,6 +1,6 @@
 # 새 2편 = 1편 뒷부분(술집 창문 ~ 달빛 창고) + 2편 + 새 마무리(a, c 두 가지)
 #   python3 make.py          코드, 시간표, 소리 만들기 (build/p1, build/p2, build/mix_a.wav, build/mix_c.wav)
-#   python3 make.py frames   화면 새로 뽑기 / python3 make.py mux   영상 두 개로 묶기
+#   python3 make.py frames [p1|p2 시작-끝,...]   화면 새로 뽑기 / python3 make.py mux   영상 두 개로 묶기
 # 2편 화면은 ep2/frames 를 그대로 씀. 없으면 먼저 node intime/render.js ep2 video ... 를 실행
 import json, os, shutil, subprocess, sys, wave, numpy as np
 D = os.path.dirname(os.path.abspath(__file__)); I = D + '/..'; B = D + '/build'; SR = 48000; FPS = 30; os.makedirs(B + '/p1', exist_ok=True); os.makedirs(B + '/p2', exist_ok=True)
@@ -49,7 +49,7 @@ def audio():
         j = int(START[2] / FPS * SR); n = int(.7 * SR); m[j - n:j] *= np.linspace(1, .12, n); x[j - n:j] *= np.linspace(1, .3, n)    # 밤에서 아침으로
         put(x, stamp(), .02, .6); put(x, bell(523.3, 1.8), .02, .16); put(m, pad([98, 116.5, 146.8], 1.6, .05), 0, .5)
         c = int(E0 * SR); [b0.__setitem__(slice(c, None), 0) for b0 in (m, x)]
-        t = tt(1.95); put(m, pad([55, 58.3, 82.4], 1.95, .02) * np.linspace(.7, 1.3, len(t)), E0, .8)
+        t = tt(1.95); put(m, pad([55, 58.3, 82.4], 1.95, .02) * np.linspace(.7, 1.3, len(t)), E0, .55)
         for q, g in ((0, .95), (.85, 1.0), (1.7, 1.15)): put(x, stamp(), E0 + q, g); put(x, thud(), E0 + q, g)
         put(x, whoosh(.5), E0 - .45, .5); put(x, heart(), E0 + .42, .7); put(x, heart(), E0 + 1.27, .8); c = int((E0 + 1.95) * SR); m[c:] = 0; x[c:] = 0          # 뚝 끊김
         d = E['end'] - 2.2; put(m, pad([65.4, 77.8, 98, 130.8], d, .5), E0 + 2.2, .62); [put(x, h['clock'](i % 2 == 0), E0 + 2.3 + i, .55) for i in range(int(d))]
@@ -65,7 +65,12 @@ def audio():
                 y = wav(f"{I}/ep{e}/voice/{l['id']}.wav"); put(vo, y, o); log.append((round(o, 2), round(o + len(y) / SR, 2), f"ep{e}", l['id']))
         for e, id, u in E['vox']: y = wav(f"{D}/voice/{id}.wav" if e == 2 else f"{I}/ep1/voice/{id}.wav"); put(vo, y, E0 + u); log.append((round(E0 + u, 2), round(E0 + u + len(y) / SR, 2), 'end', id))
         for p, r in zip(log, log[1:]): assert p[1] < r[0] + .12, (p, r)
-        env = np.clip(lp(np.abs(vo), 6) / .05, 0, 1); mix = m * .3 * (1 - .5 * env) + x * .55 * (1 - .5 * env) + vo; mix = np.tanh(mix * 1.1) / 1.1; mix *= .93 / np.abs(mix).max(); mix = mix[:int(end * SR)]
+        env = np.clip(lp(np.abs(vo), 6) / .05, 0, 1); bed = (m * .3 + x * .55) * (1 - .5 * env); lev = lambda y: 20 * np.log10(np.sqrt(np.mean(hp(lp(y, 4000), 300) ** 2)) + 1e-9); gap = []
+        for p, r, _, id in log: # 목소리가 배경보다 7dB 넘게 크도록, 모자란 줄만 배경을 낮춤
+            i, j, n = int(p * SR), min(N, int(r * SR)), int(.06 * SR); d = lev(vo[i:j]) - lev(bed[i:j])
+            if d < 7: g = 10 ** ((d - 7) / 20); w = np.ones(N); w[i:j] = g; a0 = max(0, i - n); w[a0:i] = np.linspace(1, g, i - a0); q = min(N, j + n); w[j:q] = np.linspace(g, 1, q - j); bed *= w
+            gap.append((id, round(float(lev(vo[i:j]) - lev(bed[i:j])), 1)))
+        print(gap); mix = bed + vo; mix = np.tanh(mix * 1.1) / 1.1; mix *= .93 / np.abs(mix).max(); mix = mix[:int(end * SR)]
         w = wave.open(f'{B}/mix_{v}.wav', 'wb'); w.setparams((1, 2, SR, 0, 'NONE', '')); w.writeframes((mix * 32767).astype('<i2').tobytes()); w.close(); json.dump(log, open(f'{B}/log_{v}.json', 'w')); print(v, '마무리 시작', round(E0, 2), '전체', round(end, 2), log[-4:])
 def mux():
     from PIL import Image, ImageEnhance
@@ -82,6 +87,6 @@ def mux():
     assert all(p.wait() == 0 for p in ps)
 if __name__ == '__main__':
     a = sys.argv[1:]
-    if a[:1] == ['frames']: frames([x for x in NEW if len(a) < 2 or x[0] == a[1]])
+    if a[:1] == ['frames']: frames([x for x in NEW if len(a) < 2 or (x[0] == a[1] and (len(a) < 3 or any(float(r.split('-')[0]) <= x[1] < float(r.split('-')[1]) for r in a[2].split(','))))])   # frames p2 110-112,105.9-106.3 처럼 일부만
     elif a[:1] == ['mux']: mux()
     else: audio()
